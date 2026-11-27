@@ -1,0 +1,24 @@
+{
+  "name": "feishu-spatial-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "飞书空间层中继服务：事件长连接扇出、token 托管、审计留痕",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "probe:sdk": "node scripts/probe-sdk.js",
+    "probe:auth": "node scripts/probe-live-auth.js",
+    "probe:token": "node scripts/probe-live-token.js",
+    "smoke": "node scripts/smoke-client.js"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.76.0",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,4070 @@
+{
+  "generatedAt": "2026-11-21T13:03:38.436Z",
+  "total": 149,
+  "modules": [
+    {
+      "id": "approval",
+      "label": "审批",
+      "count": 16
+    },
+    {
+      "id": "auth",
+      "label": "登录与账号",
+      "count": 5
+    },
+    {
+      "id": "calendar",
+      "label": "日历",
+      "count": 16
+    },
+    {
+      "id": "contacts",
+      "label": "通讯录",
+      "count": 12
+    },
+    {
+      "id": "docs",
+      "label": "云文档",
+      "count": 34
+    },
+    {
+      "id": "events",
+      "label": "事件订阅",
+      "count": 3
+    },
+    {
+      "id": "im",
+      "label": "消息",
+      "count": 32
+    },
+    {
+      "id": "meeting",
+      "label": "视频会议",
+      "count": 13
+    },
+    {
+      "id": "proxy",
+      "label": "通用代理",
+      "count": 1
+    },
+    {
+      "id": "search",
+      "label": "搜索",
+      "count": 1
+    },
+    {
+      "id": "task",
+      "label": "待办",
+      "count": 16
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "GET /approval/tasks",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "审批任务列表",
+      "description": "审批任务。topic: pending 待我审批 / done 已办 / mine 我发起的 GET /approval/tasks?topic=pending",
+      "method": "GET",
+      "path": "/approval/tasks",
+      "params": [
+        {
+          "key": "topic",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/decide",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "同意 / 拒绝审批",
+      "description": "同意 / 拒绝审批。POST /approval/decide { instance_code, action, comment? }",
+      "method": "POST",
+      "path": "/approval/decide",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "action",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "comment",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /approval/definitions",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "审批定义（按 code）",
+      "description": "审批定义（按 code 查单个；飞书 v4 无列表接口）。GET /approval/definitions?approval_code=",
+      "method": "GET",
+      "path": "/approval/definitions",
+      "params": [
+        {
+          "key": "approval_code",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/instances",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "发起审批实例",
+      "description": "发起审批。POST /approval/instances { approval_code, form, ... }",
+      "method": "POST",
+      "path": "/approval/instances",
+      "params": [
+        {
+          "key": "approval_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "form",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/transfer",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "转交审批",
+      "description": "转交审批。POST /approval/transfer { instance_code, task_id?, user_id | user_ids }",
+      "method": "POST",
+      "path": "/approval/transfer",
+      "params": [
+        {
+          "key": "user_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "user_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "task_id",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/cancel",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "撤销审批",
+      "description": "撤回审批。POST /approval/cancel { instance_code, approval_code? }",
+      "method": "POST",
+      "path": "/approval/cancel",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "approval_code",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /approval/comments",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "审批评论列表",
+      "description": "审批评论列表。GET /approval/comments?instance_code=",
+      "method": "GET",
+      "path": "/approval/comments",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/comments",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "发表审批评论",
+      "description": "发表评论。POST /approval/comments { instance_code, content, parent_comment_id? }",
+      "method": "POST",
+      "path": "/approval/comments",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_comment_id",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /approval/comments/:commentId",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "删除审批评论",
+      "description": "删除评论。DELETE /approval/comments/:commentId?instance_code=",
+      "method": "DELETE",
+      "path": "/approval/comments/:commentId",
+      "params": [
+        {
+          "key": "commentId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "instance_code",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/remind",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "催办审批",
+      "description": "催办。POST /approval/remind { instance_code, comment? }",
+      "method": "POST",
+      "path": "/approval/remind",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "comment",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/add-sign",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "加签 / 减签",
+      "description": "加签 / 减签。POST /approval/add-sign { instance_code, user_ids[], add_sign_type?, comment?, approval_method? }",
+      "method": "POST",
+      "path": "/approval/add-sign",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "user_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "add_sign_type",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "approval_method",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "comment",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/rollback",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "退回审批",
+      "description": "退回。POST /approval/rollback { instance_code, comment?, node_ids?[] }",
+      "method": "POST",
+      "path": "/approval/rollback",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "comment",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "node_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/cc",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "抄送他人",
+      "description": "抄送他人。POST /approval/cc { instance_code, user_ids[], comment? }",
+      "method": "POST",
+      "path": "/approval/cc",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "user_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "comment",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /approval/recall",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "撤回（我提交的）",
+      "description": "撤回（recall，按提交人身份）。POST /approval/recall { instance_code }",
+      "method": "POST",
+      "path": "/approval/recall",
+      "params": [
+        {
+          "key": "instance_code",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /approval/cc-list",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "抄送我的",
+      "description": "抄送我的。GET /approval/cc-list?read_status=ALL",
+      "method": "GET",
+      "path": "/approval/cc-list",
+      "params": [
+        {
+          "key": "read_status",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /approval/instances/:instanceCode",
+      "module": "approval",
+      "moduleLabel": "审批",
+      "label": "审批实例详情",
+      "description": "审批实例详情（含表单字段）。GET /approval/instances/:instanceCode —— 动态路径放最后",
+      "method": "GET",
+      "path": "/approval/instances/:instanceCode",
+      "params": [
+        {
+          "key": "instanceCode",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /auth/device/start",
+      "module": "auth",
+      "moduleLabel": "登录与账号",
+      "label": "① 发起设备码登录",
+      "description": "① 发起设备码登录",
+      "method": "POST",
+      "path": "/auth/device/start",
+      "params": [],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /auth/device/poll",
+      "module": "auth",
+      "moduleLabel": "登录与账号",
+      "label": "② 轮询授权状态",
+      "description": "② 轮询授权状态",
+      "method": "GET",
+      "path": "/auth/device/poll",
+      "params": [
+        {
+          "key": "sessionId",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /auth/me",
+      "module": "auth",
+      "moduleLabel": "登录与账号",
+      "label": "当前登录用户",
+      "description": "③ 取当前用户",
+      "method": "GET",
+      "path": "/auth/me",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /auth/tenant",
+      "module": "auth",
+      "moduleLabel": "登录与账号",
+      "label": "当前机构：左栏底部「切换机构」用它显示机构名与机构标识",
+      "description": "当前机构：左栏底部「切换机构」用它显示机构名与机构标识。 机构名走 tenant/v2/tenant/query（应用身份），switch 字段如实说明 飞书没有列机构/切机构的开放接口，端侧据此只展示不可点。",
+      "method": "GET",
+      "path": "/auth/tenant",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /auth/logout",
+      "module": "auth",
+      "moduleLabel": "登录与账号",
+      "label": "退出登录",
+      "description": "退出登录",
+      "method": "POST",
+      "path": "/auth/logout",
+      "params": [],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/day",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "某天日程",
+      "description": "某一天的日程。date 省略时取「该时区的今天」，端侧首屏不用自己算日期。 GET /calendar/day?date=2026-11-17",
+      "method": "GET",
+      "path": "/calendar/day",
+      "params": [
+        {
+          "key": "date",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/calendars",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "日历列表",
+      "description": "日历列表（含主日历）。GET /calendar/calendars?page_token=",
+      "method": "GET",
+      "path": "/calendar/calendars",
+      "params": [
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/events",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "日程列表",
+      "description": "日程列表。不传 start_ms/end_ms 默认今天。 GET /calendar/events?calendar_id=&start_ms=&end_ms=&page_token=",
+      "method": "GET",
+      "path": "/calendar/events",
+      "params": [
+        {
+          "key": "calendar_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/events/:eventId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "日程详情",
+      "description": "日程详情。GET /calendar/events/:eventId?calendar_id=",
+      "method": "GET",
+      "path": "/calendar/events/:eventId",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/events/:eventId/reply",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "回复日程邀请",
+      "description": "回复日程邀请",
+      "method": "POST",
+      "path": "/calendar/events/:eventId/reply",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "rsvp_status",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "calendarId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "event",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/events/:eventId/attendees",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "日程参与人列表",
+      "description": "日程参与人列表",
+      "method": "GET",
+      "path": "/calendar/events/:eventId/attendees",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/events/:eventId/attendees",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "邀请日程参与人",
+      "description": "邀请日程参与人",
+      "method": "POST",
+      "path": "/calendar/events/:eventId/attendees",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "user_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "notify",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "filter",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "map",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /calendar/events/:eventId/attendees/:attendeeId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "移除日程参与人",
+      "description": "移除日程参与人",
+      "method": "DELETE",
+      "path": "/calendar/events/:eventId/attendees/:attendeeId",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "attendeeId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "notify",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/events/:eventId/instances",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "重复日程实例",
+      "description": "重复日程展开。GET /calendar/events/:eventId/instances?calendar_id=&start_ms=&end_ms=",
+      "method": "GET",
+      "path": "/calendar/events/:eventId/instances",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/freebusy",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "忙闲查询",
+      "description": "忙闲查询。GET /calendar/freebusy?user_ids=a,b&start_ms=&end_ms=",
+      "method": "GET",
+      "path": "/calendar/freebusy",
+      "params": [
+        {
+          "key": "user_ids",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/rooms",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "会议室列表",
+      "description": "会议室列表/查询。GET /calendar/rooms?keyword=&room_level_id=&page_token=",
+      "method": "GET",
+      "path": "/calendar/rooms",
+      "params": [
+        {
+          "key": "keyword",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "room_level_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/rooms/book",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "预订会议室",
+      "description": "预约会议室。POST /calendar/rooms/book",
+      "method": "POST",
+      "path": "/calendar/rooms/book",
+      "params": [
+        {
+          "key": "room_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "attendee_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "reminders",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/rooms/:roomId/freebusy",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "会议室占用时段",
+      "description": "会议室占用时段",
+      "method": "GET",
+      "path": "/calendar/rooms/:roomId/freebusy",
+      "params": [
+        {
+          "key": "roomId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/events",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "创建日程",
+      "description": "创建日程。POST /calendar/events",
+      "method": "POST",
+      "path": "/calendar/events",
+      "params": [
+        {
+          "key": "calendar_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "event",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "eventId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "end_ms",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "attendee_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_time",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "end_time",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "location",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "reminders",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "recurrence",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "vchat",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "color",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "free_busy_status",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "visibility",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "attendees",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /calendar/events/:eventId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "更新日程",
+      "description": "更新日程。PATCH /calendar/events/:eventId",
+      "method": "PATCH",
+      "path": "/calendar/events/:eventId",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "event",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "end_ms",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "attendee_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_time",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "end_time",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "location",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "reminders",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "recurrence",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "vchat",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "color",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "free_busy_status",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "visibility",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "attendees",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /calendar/events/:eventId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "删除日程",
+      "description": "删除日程。DELETE /calendar/events/:eventId?calendar_id=",
+      "method": "DELETE",
+      "path": "/calendar/events/:eventId",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/org",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "组织架构",
+      "description": "企业信息（中栏企业卡片）。GET /contacts/org",
+      "method": "GET",
+      "path": "/contacts/org",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/members",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "组织成员列表",
+      "description": "根部门下的成员。GET /contacts/members（保留）",
+      "method": "GET",
+      "path": "/contacts/members",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /contacts/users/batch",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "批量查询用户",
+      "description": "批量查人（须在 /users/:openId 之前）。POST /contacts/users/batch",
+      "method": "POST",
+      "path": "/contacts/users/batch",
+      "params": [
+        {
+          "key": "open_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "mobiles",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "emails",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "has",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /contacts/users",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "添加企业成员",
+      "description": "添加企业成员。POST /contacts/users",
+      "method": "POST",
+      "path": "/contacts/users",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "mobile",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "email",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "department_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "job_title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/search",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "按关键词搜人",
+      "description": "按关键词搜人。GET /contacts/search?q=&limit=",
+      "method": "GET",
+      "path": "/contacts/search",
+      "params": [
+        {
+          "key": "q",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "limit",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/users/:openId",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "用户详情",
+      "description": "用户详情。GET /contacts/users/:openId",
+      "method": "GET",
+      "path": "/contacts/users/:openId",
+      "params": [
+        {
+          "key": "openId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/org-tree",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "组织架构（扁平部门 + 根部门 + 层级）",
+      "description": "组织架构（扁平部门 + 根部门 + 层级）。GET /contacts/org-tree",
+      "method": "GET",
+      "path": "/contacts/org-tree",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/departments",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "部门列表",
+      "description": "部门列表。GET /contacts/departments?parent_department_id=&fetch_child=",
+      "method": "GET",
+      "path": "/contacts/departments",
+      "params": [
+        {
+          "key": "parent_department_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "parent_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "fetch_child",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/departments/:departmentId/users",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "部门成员",
+      "description": "部门成员。GET /contacts/departments/:departmentId/users?page_token=",
+      "method": "GET",
+      "path": "/contacts/departments/:departmentId/users",
+      "params": [
+        {
+          "key": "departmentId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/groups",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "用户组列表",
+      "description": "用户组列表。GET /contacts/groups",
+      "method": "GET",
+      "path": "/contacts/groups",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/groups/:groupId/users",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "用户组成员",
+      "description": "用户组成员。GET /contacts/groups/:groupId/users?page_token=",
+      "method": "GET",
+      "path": "/contacts/groups/:groupId/users",
+      "params": [
+        {
+          "key": "groupId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /contacts/roles",
+      "module": "contacts",
+      "moduleLabel": "通讯录",
+      "label": "角色列表",
+      "description": "角色列表。GET /contacts/roles",
+      "method": "GET",
+      "path": "/contacts/roles",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/files",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "我的空间文件",
+      "description": "我的空间文件列表，按最近修改倒序。GET /docs/files",
+      "method": "GET",
+      "path": "/docs/files",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/content",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "文档纯文本正文",
+      "description": "docx 文档纯文本正文。GET /docs/content?token=xxx",
+      "method": "GET",
+      "path": "/docs/content",
+      "params": [
+        {
+          "key": "token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/pins",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "置顶文档列表",
+      "description": "置顶的文档 token 列表。GET /docs/pins",
+      "method": "GET",
+      "path": "/docs/pins",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/pins",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "置顶 / 取消置顶",
+      "description": "置顶 / 取消置顶。POST /docs/pins { token, pinned }",
+      "method": "POST",
+      "path": "/docs/pins",
+      "params": [
+        {
+          "key": "token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "pinned",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/media/:fileToken",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取文档素材",
+      "description": "读取文档素材。GET /docs/media/:fileToken",
+      "method": "GET",
+      "path": "/docs/media/:fileToken",
+      "params": [
+        {
+          "key": "fileToken",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/:token/blocks",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "文档块列表",
+      "description": "列出块；block_id 存在时只读该块子节点。GET /docs/:token/blocks?block_id=&page_token=",
+      "method": "GET",
+      "path": "/docs/:token/blocks",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "block_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/:token/blocks",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新增文档块",
+      "description": "插入块。POST /docs/:token/blocks",
+      "method": "POST",
+      "path": "/docs/:token/blocks",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "parent_block_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parentId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "index",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "children",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "blocks",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "client_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/:token/blocks/:blockId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新文档块",
+      "description": "更新块。PATCH /docs/:token/blocks/:blockId",
+      "method": "PATCH",
+      "path": "/docs/:token/blocks/:blockId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "blockId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "update_text_elements",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/:token/blocks/:blockId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除文档块",
+      "description": "删除块。DELETE /docs/:token/blocks/:blockId?parent_block_id=&index=",
+      "method": "DELETE",
+      "path": "/docs/:token/blocks/:blockId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "blockId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "parent_block_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "index",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "工作表列表",
+      "description": "工作表列表。GET /docs/sheets/:token/sheets",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/values",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取表格区域",
+      "description": "读单元格区域。GET /docs/sheets/:token/values?range=",
+      "method": "GET",
+      "path": "/docs/sheets/:token/values",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "valueRenderOption",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "dateTimeRenderOption",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/values",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "写入表格区域",
+      "description": "写单元格区域。POST /docs/sheets/:token/values",
+      "method": "POST",
+      "path": "/docs/sheets/:token/values",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "valueRange",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "values",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "valueInputOption",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insertDataOption",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格数据表",
+      "description": "多维表列表。GET /docs/bitable/:token/tables",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/records",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格记录",
+      "description": "记录列表。GET /docs/bitable/:token/tables/:tableId/records?view_id=&page_token=",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/records",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "view_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新增记录",
+      "description": "新建记录。POST /docs/bitable/:token/tables/:tableId/records",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fields",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新记录",
+      "description": "更新记录。PATCH /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "method": "PATCH",
+      "path": "/docs/bitable/:token/tables/:tableId/records/:recordId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "recordId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fields",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除记录",
+      "description": "删除记录。DELETE /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "method": "DELETE",
+      "path": "/docs/bitable/:token/tables/:tableId/records/:recordId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "recordId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/views",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格视图",
+      "description": "视图列表。GET /docs/bitable/:token/tables/:tableId/views",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/views",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/fields",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取多维表格字段类型和日期格式",
+      "description": "读取多维表格字段类型和日期格式。GET /docs/bitable/:token/tables/:tableId/fields",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/fields",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/spaces",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "知识空间列表",
+      "description": "知识空间列表。GET /docs/wiki/spaces",
+      "method": "GET",
+      "path": "/docs/wiki/spaces",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/spaces/:spaceId/nodes",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "知识空间节点",
+      "description": "空间节点树。GET /docs/wiki/spaces/:spaceId/nodes?page_token=",
+      "method": "GET",
+      "path": "/docs/wiki/spaces/:spaceId/nodes",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/nodes/:nodeToken",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "知识库节点详情",
+      "description": "节点详情。GET /docs/wiki/nodes/:nodeToken",
+      "method": "GET",
+      "path": "/docs/wiki/nodes/:nodeToken",
+      "params": [
+        {
+          "key": "nodeToken",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/permissions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取协作者列表",
+      "description": "协作者列表。GET /docs/drive/files/:token/permissions?type=docx（type 为云文档类型，必填）",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/permissions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/comments",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取全文或划词评论",
+      "description": "读取全文或划词评论。GET /docs/drive/files/:token/comments?type=&whole=&solved=&page_token=",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/comments",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "whole",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "solved",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/comments",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "发表全文或段落评论",
+      "description": "发表全文或段落评论。POST /docs/drive/files/:token/comments",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/comments",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "blockId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "slice",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "replaceAll",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/drive/files/:token/comments/:commentId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "解决或恢复云文档评论",
+      "description": "解决或恢复云文档评论。PATCH /docs/drive/files/:token/comments/:commentId",
+      "method": "PATCH",
+      "path": "/docs/drive/files/:token/comments/:commentId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "commentId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "solved",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/comments/:commentId/replies",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "分页读取回复",
+      "description": "分页读取回复。GET /docs/drive/files/:token/comments/:commentId/replies?type=&page_token=",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/comments/:commentId/replies",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "commentId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/comments/:commentId/replies",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "回复云文档评论",
+      "description": "回复云文档评论。POST /docs/drive/files/:token/comments/:commentId/replies",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/comments/:commentId/replies",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "commentId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "slice",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "replaceAll",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/permissions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "添加协作者",
+      "description": "添加协作者。POST /docs/drive/files/:token/permissions（真调 drive/v1，失败透出飞书错误）",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/permissions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "docType",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "memberType",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "memberId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "perm",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "memberRole",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "permType",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "needNotification",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/import-tasks",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建导入任务",
+      "description": "创建导入任务。POST /docs/drive/import-tasks",
+      "method": "POST",
+      "path": "/docs/drive/import-tasks",
+      "params": [
+        {
+          "key": "file_base64",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "mime",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file_extension",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "point",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/import-tasks/:ticket",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询导入任务",
+      "description": "查询导入任务。GET /docs/drive/import-tasks/:ticket",
+      "method": "GET",
+      "path": "/docs/drive/import-tasks/:ticket",
+      "params": [
+        {
+          "key": "ticket",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/export-tasks",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建导出任务",
+      "description": "创建导出任务。POST /docs/drive/export-tasks",
+      "method": "POST",
+      "path": "/docs/drive/export-tasks",
+      "params": [],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/export-tasks/:ticket",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询导出任务",
+      "description": "查询导出任务。GET /docs/drive/export-tasks/:ticket?token=",
+      "method": "GET",
+      "path": "/docs/drive/export-tasks/:ticket",
+      "params": [
+        {
+          "key": "ticket",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/export-files/:fileToken",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "下载导出的文件",
+      "description": "下载导出的文件。GET /docs/drive/export-files/:fileToken",
+      "method": "GET",
+      "path": "/docs/drive/export-files/:fileToken",
+      "params": [
+        {
+          "key": "fileToken",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /events/webhook",
+      "module": "events",
+      "moduleLabel": "事件订阅",
+      "label": "事件回调（内部）",
+      "description": "飞书事件推送。schema 1.0 / 2.0、url_verification challenge、按 event_id 去重 都在 service 里处理，这里只管把 HTTP 状态与响应体透出去。 注意：这个端点没有 Bearer 鉴权（飞书不会带我们的 sessionToken）。",
+      "method": "POST",
+      "path": "/events/webhook",
+      "params": [],
+      "allowJsonBody": true,
+      "internal": true
+    },
+    {
+      "id": "GET /events/ws",
+      "module": "events",
+      "moduleLabel": "事件订阅",
+      "label": "事件长连接（内部）",
+      "description": "端侧订阅端点。真正的 WS 在 attach(server) 里处理 upgrade，这里给普通 GET 一个明确提示。",
+      "method": "GET",
+      "path": "/events/ws",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": true
+    },
+    {
+      "id": "GET /events/stats",
+      "module": "events",
+      "moduleLabel": "事件订阅",
+      "label": "事件订阅统计",
+      "description": "自检：看总线订阅数与去重表状态",
+      "method": "GET",
+      "path": "/events/stats",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": true
+    },
+    {
+      "id": "GET /im/chats",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "我所在的群列表",
+      "description": "我所在的群。GET /im/chats",
+      "method": "GET",
+      "path": "/im/chats",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/chats/:chatId/members",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群成员列表",
+      "description": "群成员。GET /im/chats/:chatId/members?page_token=&role=",
+      "method": "GET",
+      "path": "/im/chats/:chatId/members",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "role",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/chats",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "创建群聊",
+      "description": "创建群聊。POST /im/chats",
+      "method": "POST",
+      "path": "/im/chats",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "visibility",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "messageType",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "requestId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "memberIds",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "some",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/chats/:chatId/members",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "添加群成员",
+      "description": "拉人进群。POST /im/chats/:chatId/members {id_list: [open_id...]}",
+      "method": "POST",
+      "path": "/im/chats/:chatId/members",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "id_list",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "msg",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /im/chats/:chatId/announcement",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "更新群公告",
+      "description": "更新群公告。PUT /im/chats/:chatId/announcement {content}",
+      "method": "PUT",
+      "path": "/im/chats/:chatId/announcement",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "msg",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /im/chats/:chatId/settings",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群设置（群信息 + 各项权限 + 发言权限）",
+      "description": "群设置（群信息 + 各项权限 + 发言权限）。GET /im/chats/:chatId/settings",
+      "method": "GET",
+      "path": "/im/chats/:chatId/settings",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PUT /im/chats/:chatId/settings",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "更新群设置",
+      "description": "更新群设置。PUT /im/chats/:chatId/settings {name?|description?|add_member_permission?|…}",
+      "method": "PUT",
+      "path": "/im/chats/:chatId/settings",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "code",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "msg",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /im/chats/:chatId/moderation",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "更新群发言权限",
+      "description": "更新群发言权限。PUT /im/chats/:chatId/moderation {moderation_setting}",
+      "method": "PUT",
+      "path": "/im/chats/:chatId/moderation",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "moderation_setting",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /im/chats/:chatId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群详情",
+      "description": "群详情（含公告）。GET /im/chats/:chatId",
+      "method": "GET",
+      "path": "/im/chats/:chatId",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/messages",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群消息（可翻页）",
+      "description": "会话历史。GET /im/messages?chat_id=&container_type=chat|p2p&page_token=",
+      "method": "GET",
+      "path": "/im/messages",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "container_type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/messages/:messageId/read-users",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "消息已读成员",
+      "description": "已读回执。GET /im/messages/:messageId/read-users?page_token=",
+      "method": "GET",
+      "path": "/im/messages/:messageId/read-users",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/messages/:messageId/reactions",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "消息表情回应",
+      "description": "表情回复列表。GET /im/messages/:messageId/reactions?page_token=&reaction_type=",
+      "method": "GET",
+      "path": "/im/messages/:messageId/reactions",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "reaction_type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/send",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "发送文本消息",
+      "description": "发消息。POST /im/send { chat_id, msg_type?, content?, receive_id_type? }",
+      "method": "POST",
+      "path": "/im/send",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "receive_id_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "msg_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /im/scheduled",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "定时消息列表",
+      "description": "定时消息列表。GET /im/scheduled?chat_id=",
+      "method": "GET",
+      "path": "/im/scheduled",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/scheduled",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "排一条定时消息",
+      "description": "排一条定时消息。POST /im/scheduled { chat_id, text, send_at }",
+      "method": "POST",
+      "path": "/im/scheduled",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "send_at",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /im/scheduled/:id",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "取消定时消息",
+      "description": "取消定时消息。DELETE /im/scheduled/:id",
+      "method": "DELETE",
+      "path": "/im/scheduled/:id",
+      "params": [
+        {
+          "key": "id",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/reply",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "回复消息（可话题回复）",
+      "description": "回复消息。POST /im/reply { message_id, msg_type?, content?, reply_in_thread? }",
+      "method": "POST",
+      "path": "/im/reply",
+      "params": [
+        {
+          "key": "message_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "msg_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "text",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "reply_in_thread",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/messages/merge-forward",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "合并转发（多选）",
+      "description": "合并转发。POST /im/messages/merge-forward { receive_id, message_id_list, receive_id_type? } 必须注册在 /messages/:messageId 系路由之前，否则 'merge-forward' 会被当成 messageId。",
+      "method": "POST",
+      "path": "/im/messages/merge-forward",
+      "params": [
+        {
+          "key": "receive_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "message_id_list",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "receive_id_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/messages/:messageId/forward",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "真·转发消息",
+      "description": "真·转发。POST /im/messages/:messageId/forward { receive_id, receive_id_type?, uuid? }",
+      "method": "POST",
+      "path": "/im/messages/:messageId/forward",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "receive_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "receive_id_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "uuid",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /im/messages/:messageId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "编辑消息",
+      "description": "编辑消息。PUT /im/messages/:messageId { msg_type?, content } （仅本人发出的 text/post）",
+      "method": "PUT",
+      "path": "/im/messages/:messageId",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "msg_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/pins",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "Pin 消息",
+      "description": "Pin 消息。POST /im/pins { message_id }",
+      "method": "POST",
+      "path": "/im/pins",
+      "params": [
+        {
+          "key": "message_id",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /im/pins/:messageId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "取消 Pin",
+      "description": "取消 Pin。DELETE /im/pins/:messageId",
+      "method": "DELETE",
+      "path": "/im/pins/:messageId",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/pins",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群内 Pin 列表",
+      "description": "群内 Pin 列表。GET /im/pins?chat_id=&start_time=&end_time=&page_token=",
+      "method": "GET",
+      "path": "/im/pins",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start_time",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "end_time",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "DELETE /im/messages/:messageId/reactions/:reactionId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "取消表情回应",
+      "description": "取消自己加的表情回应。DELETE /im/messages/:messageId/reactions/:reactionId",
+      "method": "DELETE",
+      "path": "/im/messages/:messageId/reactions/:reactionId",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "reactionId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /im/messages/:messageId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "单条消息详情",
+      "description": "单条消息内容。GET /im/messages/:messageId （与 DELETE/PUT 同路径不同方法，可共存）",
+      "method": "GET",
+      "path": "/im/messages/:messageId",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/messages/:messageId/reactions",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "添加表情回应",
+      "description": "加表情。POST /im/messages/:messageId/reactions { reaction_type }",
+      "method": "POST",
+      "path": "/im/messages/:messageId/reactions",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "reaction_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "emoji_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /im/messages/:messageId",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "撤回消息",
+      "description": "撤回消息。DELETE /im/messages/:messageId",
+      "method": "DELETE",
+      "path": "/im/messages/:messageId",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /im/messages/:messageId/urgent",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "加急消息",
+      "description": "加急。PATCH /im/messages/:messageId/urgent { user_ids?, type: app|phone|sms }",
+      "method": "PATCH",
+      "path": "/im/messages/:messageId/urgent",
+      "params": [
+        {
+          "key": "messageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "user_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/cards",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "发送卡片消息",
+      "description": "发交互卡片。POST /im/cards { chat_id, card }",
+      "method": "POST",
+      "path": "/im/cards",
+      "params": [
+        {
+          "key": "chat_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "card",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/chats/:chatId/read",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "标记群已读",
+      "description": "打开会话：把读标记推到 now。POST /im/chats/:chatId/read { at? }",
+      "method": "POST",
+      "path": "/im/chats/:chatId/read",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "at",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/upload",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "上传文件/图片",
+      "description": "传图片/文件。POST /im/upload { kind: image|file, name, mime, dataBase64 }",
+      "method": "POST",
+      "path": "/im/upload",
+      "params": [],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /im/resources",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "下载消息资源",
+      "description": "消息资源（图片/文件）二进制代理。GET /im/resources?message_id=&key=&type=image",
+      "method": "GET",
+      "path": "/im/resources",
+      "params": [
+        {
+          "key": "message_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "key",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/rooms",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "会议室列表",
+      "description": "会议室列表（复用日历会议室接口）。GET /meeting/rooms?keyword=&room_level_id=&page_token=",
+      "method": "GET",
+      "path": "/meeting/rooms",
+      "params": [
+        {
+          "key": "keyword",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "room_level_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /meeting/reserve",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "预约会议",
+      "description": "预约会议。POST /meeting/reserve",
+      "method": "POST",
+      "path": "/meeting/reserve",
+      "params": [
+        {
+          "key": "start_ms",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "topic",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "auto_record",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "password",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "assign_host_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "open_lobby",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "join_permission",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "location",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "attendee_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "reminders",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/instances/by-no",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "会议号换取会议ID",
+      "description": "会议号换取长 meeting_id。GET /meeting/instances/by-no?meeting_no=&start_ms=&end_ms=&page_token= 必须注册在 /instances/:meetingId 之前，否则 'by-no' 会被当成 :meetingId 匹配。",
+      "method": "GET",
+      "path": "/meeting/instances/by-no",
+      "params": [
+        {
+          "key": "meeting_no",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/instances/:meetingId",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "会议详情",
+      "description": "会议实例详情。GET /meeting/instances/:meetingId",
+      "method": "GET",
+      "path": "/meeting/instances/:meetingId",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/instances/:meetingId/participants",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "参会人列表",
+      "description": "参会成员。GET /meeting/instances/:meetingId/participants",
+      "method": "GET",
+      "path": "/meeting/instances/:meetingId/participants",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /meeting/instances/:meetingId/host",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "修改主持人",
+      "description": "设置主持人。PATCH /meeting/instances/:meetingId/host",
+      "method": "PATCH",
+      "path": "/meeting/instances/:meetingId/host",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "host_user_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "old_host_user_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "user_type",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /meeting/instances/:meetingId/participants/:participantId",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "移除参会人",
+      "description": "移出成员。DELETE /meeting/instances/:meetingId/participants/:participantId",
+      "method": "DELETE",
+      "path": "/meeting/instances/:meetingId/participants/:participantId",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "participantId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "user_type",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/instances/:meetingId/recording",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "录制文件",
+      "description": "录制列表。GET /meeting/instances/:meetingId/recording",
+      "method": "GET",
+      "path": "/meeting/instances/:meetingId/recording",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/instances/:meetingId/minutes",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "会议纪要",
+      "description": "会议纪要/妙记。GET /meeting/instances/:meetingId/minutes",
+      "method": "GET",
+      "path": "/meeting/instances/:meetingId/minutes",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /meeting/instances/:meetingId/live",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "设置直播",
+      "description": "设置直播：生成观看入口与邀请信息。POST /meeting/instances/:meetingId/live",
+      "method": "POST",
+      "path": "/meeting/instances/:meetingId/live",
+      "params": [
+        {
+          "key": "meetingId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "topic",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "audience",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "join_permission",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "password",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "allow_comment",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "meeting_no",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "meeting_url",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "watch_url",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "event_title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /meeting/events/subscribe",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "订阅会议事件",
+      "description": "订阅会议变更事件（真调用 vc/v1 订阅接口）。POST /meeting/events/subscribe",
+      "method": "POST",
+      "path": "/meeting/events/subscribe",
+      "params": [
+        {
+          "key": "event_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /meeting/events/unsubscribe",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "取消订阅会议事件",
+      "description": "取消订阅会议变更事件。POST /meeting/events/unsubscribe",
+      "method": "POST",
+      "path": "/meeting/events/unsubscribe",
+      "params": [
+        {
+          "key": "event_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /meeting/events",
+      "module": "meeting",
+      "moduleLabel": "视频会议",
+      "label": "可订阅事件清单",
+      "description": "可订阅的会议事件类型清单。GET /meeting/events",
+      "method": "GET",
+      "path": "/meeting/events",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /proxy/call",
+      "module": "proxy",
+      "moduleLabel": "通用代理",
+      "label": "通用飞书接口代理",
+      "description": "受控通用代理：透传能力地图里剩余的飞书 API。 POST /proxy/call body { method='GET', path='/open-apis/...', query={}, body={} }",
+      "method": "POST",
+      "path": "/proxy/call",
+      "params": [
+        {
+          "key": "method",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "path",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "query",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "body",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": true
+    },
+    {
+      "id": "GET /search",
+      "module": "search",
+      "moduleLabel": "搜索",
+      "label": "全局搜索（全文检索）",
+      "description": "全局搜索：消息/云文档/知识库/待办/日程/审批/群聊各调飞书原生检索接口 （通讯录走部门成员过滤、审批走最近任务本地过滤），按类别聚合后返回。 GET /search?q=&types=message,doc,wiki,contact,task,event,approval,chat&page_tokens={\"message\":\"...\"} `page_tokens` 是按类型翻页的 JSON（飞书各类的 token 不通用）， `page_token` 保留为「所有类型共用」的旧参数。 高级筛选：`days`（近 N 天）/ `since` / `until`（日期或 ISO）、`sender`（发送者 open_id）、 `doc_type`（DOCX/SHEET/BITABLE/MINDNOTE/SLIDES/FILE/FOLDER）、`title_only=1`。 只有 title_only 是飞书真参数，其余按已拉取的这一页本地过滤（响应里的 sources.filters 说明）。",
+      "method": "GET",
+      "path": "/search",
+      "params": [
+        {
+          "key": "q",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "types",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_tokens",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "days",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "since",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "until",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "sender",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "doc_type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "title_only",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/my",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "我负责的任务",
+      "description": "我负责的任务。completed 省略时只看未完成，端侧首屏不用传参。 GET /task/my?completed=false",
+      "method": "GET",
+      "path": "/task/my",
+      "params": [
+        {
+          "key": "completed",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/tasklists",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务清单列表",
+      "description": "任务清单列表。GET /task/tasklists",
+      "method": "GET",
+      "path": "/task/tasklists",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新建任务清单",
+      "description": "新建清单。POST /task/tasklists { name }",
+      "method": "POST",
+      "path": "/task/tasklists",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/by-list",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "按清单查看任务",
+      "description": "按清单取任务。GET /task/by-list?tasklist_guid=&completed=",
+      "method": "GET",
+      "path": "/task/by-list",
+      "params": [
+        {
+          "key": "completed",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "tasklist_guid",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/complete",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "完成 / 恢复任务",
+      "description": "完成任务 / 恢复为未完成。POST /task/complete { guid, completed }",
+      "method": "POST",
+      "path": "/task/complete",
+      "params": [
+        {
+          "key": "guid",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "completed",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/create",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新建任务",
+      "description": "新建任务。POST /task/create { summary, dueMs?, tasklistGuid? }",
+      "method": "POST",
+      "path": "/task/create",
+      "params": [
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "dueMs",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "tasklistGuid",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/:guid/subtasks",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "子任务列表",
+      "description": "子任务列表。GET /task/:guid/subtasks",
+      "method": "GET",
+      "path": "/task/:guid/subtasks",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/subtasks",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新建子任务",
+      "description": "新建子任务。POST /task/:guid/subtasks { summary, dueMs? }",
+      "method": "POST",
+      "path": "/task/:guid/subtasks",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "dueMs",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/:guid/comments",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "读取任务评论",
+      "description": "读取任务评论。GET /task/:guid/comments?page_token=",
+      "method": "GET",
+      "path": "/task/:guid/comments",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/comments",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "发表或回复评论",
+      "description": "发表或回复评论。POST /task/:guid/comments",
+      "method": "POST",
+      "path": "/task/:guid/comments",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "replyTo",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/comments/:id",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "编辑自己发表的评论",
+      "description": "编辑自己发表的评论。PATCH /task/comments/:id",
+      "method": "PATCH",
+      "path": "/task/comments/:id",
+      "params": [
+        {
+          "key": "id",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/comments/:id",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "删除自己发表的评论",
+      "description": "删除自己发表的评论。DELETE /task/comments/:id",
+      "method": "DELETE",
+      "path": "/task/comments/:id",
+      "params": [
+        {
+          "key": "id",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/collaboration",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "添加或移除任务成员和提醒",
+      "description": "添加或移除任务成员和提醒。POST /task/:guid/collaboration",
+      "method": "POST",
+      "path": "/task/:guid/collaboration",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "role",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "action",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "minutes",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务详情",
+      "description": "任务详情。GET /task/:guid —— 动态路径放静态路径之后",
+      "method": "GET",
+      "path": "/task/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "更新任务",
+      "description": "更新任务。PATCH /task/:guid",
+      "method": "PATCH",
+      "path": "/task/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "dueMs",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "dueAllDay",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "completedAtMs",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "删除任务",
+      "description": "删除任务。DELETE /task/:guid",
+      "method": "DELETE",
+      "path": "/task/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    }
+  ]
+}
