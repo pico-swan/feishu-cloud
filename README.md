@@ -9,3 +9,27 @@
 SQLite 数据库默认位于 `data/relay.db`。部署时将整个 `data/` 目录放在持久化磁盘上，或通过 `DATA_DIR` 指定持久化目录。
 
 数据分别保存在 `sessions_live`（登录会话）、`docs_pins`（文档置顶）、`im_read`（会话已读进度）和 `im_scheduled`（定时消息）。从旧版升级时，中继会在启动时自动迁移 `kv` 表里的记录。
+
+## Linux 开机启动
+
+服务文件按以下部署方式配置。源码在 `/usr/local/nginx/feishu`，Node.js 22 在 `/usr/bin/node`，SQLite 数据在 `/var/lib/feishu-cloud`。用 `command -v node` 确认实际路径。若不同，请修改服务文件的 `ExecStart`。已有线上数据库时，启用服务前应保留现有 SQLite 数据目录，并相应调整 `DATA_DIR` 和服务用户的目录权限。
+
+在服务器将仓库部署到 `/usr/local/nginx/feishu`，执行 `npm ci --omit=dev`，按上文配置 `.env`。Nginx 与服务在同一台机器时，可在 `.env` 中设置 `HOST=127.0.0.1`，保留 `PORT=8787`。
+
+```sh
+cd /usr/local/nginx/feishu
+getent passwd feishu-relay >/dev/null || sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin feishu-relay
+sudo chown root:feishu-relay .env
+sudo chmod 640 .env
+sudo install -m 0644 deploy/feishu-cloud.service /etc/systemd/system/feishu-cloud.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now feishu-cloud
+sudo systemctl is-enabled feishu-cloud
+sudo systemctl status feishu-cloud --no-pager
+curl -fsS http://127.0.0.1:8787/health
+curl -fsS https://meta-gate.cn/feishu/health
+```
+
+如果同端口已有手动启动的进程，先停止该进程，再由 systemd 启动中继。启动失败时用 `sudo journalctl -u feishu-cloud -n 100 --no-pager` 查看日志。
+
+如果本机健康检查通过，但公网仍返回 502，检查 Nginx 的上游地址是否指向中继。公网使用 `/feishu/` 前缀时，Nginx 的 `proxy_pass http://127.0.0.1:8787/;` 末尾斜杠用于去掉该前缀。事件推送路由还需要转发 WebSocket 升级请求。

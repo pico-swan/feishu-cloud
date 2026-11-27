@@ -1,0 +1,20 @@
+[Unit]
+Description=Feishu Spatial Cloud Relay
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=feishu-relay
+WorkingDirectory=/usr/local/nginx/feishu
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/feishu-cloud
+StateDirectory=feishu-cloud
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/node /usr/local/nginx/feishu/src/index.js
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
