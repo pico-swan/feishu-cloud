@@ -145,7 +145,7 @@ export class DocsService {
   /* ------------------------- 保留端点：文件列表 / 正文 ------------------------- */
 
   /** GET /docs/files —— 我的空间文件列表，按最近修改倒序（保留） */
-  async files(session) {
+  async files(session, folderToken = '') {
     if (this.isMock) return mockFeed(this.cfg.tzOffsetMinutes);
 
     const raw = [];
@@ -154,6 +154,7 @@ export class DocsService {
     for (let page = 0; hasMore && page < MAX_PAGES; page++) {
       const res = await this.authed(session, 'GET', '/open-apis/drive/v1/files', {
         query: {
+          ...(folderToken ? { folder_token: folderToken } : {}),
           page_size: 100,
           order_by: 'EditedTime',
           direction: 'DESC',
@@ -171,7 +172,7 @@ export class DocsService {
       const type = f.shortcut_info?.target_type ?? f.type ?? 'file';
       const ownerId = f.owner_id ?? '';
       return {
-        token: f.token ?? '',
+        token: f.shortcut_info?.target_token || f.token || '',
         name: (f.name ?? '').trim() || '（无标题）',
         type,
         typeLabel: TYPE_LABELS[type] ?? type,

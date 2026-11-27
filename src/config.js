@@ -19,7 +19,7 @@ function credential(name) {
 const appId = credential('FEISHU_APP_ID');
 const appSecret = credential('FEISHU_APP_SECRET');
 if (!appId || !appSecret) {
-  throw new Error('请配置测试企业-1 的 FEISHU_APP_ID 和 FEISHU_APP_SECRET');
+  throw new Error('请配置全息工作 的 FEISHU_APP_ID 和 FEISHU_APP_SECRET');
 }
 const doubaoAppId = credential('DOUBAO_APP_ID');
 const doubaoAppSecret = credential('DOUBAO_APP_SECRET');
@@ -29,7 +29,7 @@ export const config = {
   port: Number(process.env.PORT ?? 8787),
   host: process.env.HOST ?? '0.0.0.0',
 
-  // 云端部署统一使用测试企业的真实飞书接口。
+  // 云端部署统一使用全息工作应用的真实飞书接口。
   mock: false,
   mockModules: new Set(),
 

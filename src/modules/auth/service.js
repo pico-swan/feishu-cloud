@@ -318,23 +318,31 @@ export class AuthService {
       };
     }
 
+    const fallbackName = process.env.FEISHU_TENANT_KEY === session?.tenantKey
+      ? process.env.FEISHU_TENANT_NAME?.trim()
+      : '';
     const now = Date.now();
     if (this.tenantCache && this.tenantCache.expiresAt > now) {
       return { ...this.tenantCache.data, switch: SWITCH_UNAVAILABLE };
     }
 
-    const token = await this.getTenantAccessToken();
-    const res = await feishuRequest(`${this.cfg.openBase}/open-apis/tenant/v2/tenant/query`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    let res;
+    try {
+      const token = await this.getTenantAccessToken();
+      res = await feishuRequest(`${this.cfg.openBase}/open-apis/tenant/v2/tenant/query`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch (error) {
+      if (!fallbackName) throw error;
+    }
     const t = res?.data?.tenant ?? {};
     const data = {
-      name: t.name ?? '',
+      name: t.name?.trim() || fallbackName || '',
       displayId: t.display_id ?? '',
       tenantKey: t.tenant_key ?? session?.tenantKey ?? '',
       avatarUrl: t.avatar?.avatar_240 ?? '',
     };
-    this.tenantCache = { data, expiresAt: now + 10 * 60 * 1000 };
+    if (res) this.tenantCache = { data, expiresAt: now + 10 * 60 * 1000 };
     return { ...data, switch: SWITCH_UNAVAILABLE };
   }
 

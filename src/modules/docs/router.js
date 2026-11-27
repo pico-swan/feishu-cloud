@@ -15,7 +15,11 @@ export function createDocsModule(docs, auth) {
   /** 我的空间文件列表，按最近修改倒序。GET /docs/files */
   router.get('/files', authed, async (req, res, next) => {
     try {
-      res.json(await docs.files(req.session));
+      const folderToken = String(req.query.folder_token ?? '').trim();
+      if (folderToken && !/^[A-Za-z0-9_-]{1,128}$/.test(folderToken)) {
+        return res.status(400).json({ error: 'invalid_folder', message: '文件夹链接无效' });
+      }
+      res.json(await docs.files(req.session, folderToken));
     } catch (err) {
       next(err);
     }
@@ -398,6 +402,23 @@ export function createDocsModule(docs, auth) {
     try {
       const result = await docs.exportFile(req.session, req.params.fileToken);
       if (!result.body) throw new Error('导出文件没有内容');
+      res.set({
+        'Content-Type': result.headers.get('content-type') ?? 'application/octet-stream',
+        'Content-Disposition': 'attachment',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+      });
+      await pipeline(Readable.fromWeb(result.body), res);
+    } catch (err) {
+      if (res.headersSent) res.destroy(err);
+      else next(err);
+    }
+  });
+
+  router.get('/drive/download-files/:fileToken', authed, async (req, res, next) => {
+    try {
+      const result = await docs.remoteBinary(req.session, `/open-apis/drive/v1/files/${encodeURIComponent(req.params.fileToken)}/download`, 120_000);
+      if (!result.body) throw new Error('下载文件没有内容');
       res.set({
         'Content-Type': result.headers.get('content-type') ?? 'application/octet-stream',
         'Content-Disposition': 'attachment',
