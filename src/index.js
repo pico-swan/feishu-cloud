@@ -22,7 +22,7 @@ app.use((req, res, next) => {
   const t0 = process.hrtime.bigint();
   res.on('finish', () => {
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-    log.debug(`${req.method} ${req.originalUrl} ${res.statusCode} ${ms.toFixed(1)}ms`);
+    log.debug(`${req.method} ${req.path} ${res.statusCode} ${ms.toFixed(1)}ms`);
   });
   next();
 });
@@ -72,7 +72,7 @@ app.use((req, res) => {
 app.use((err, req, res, _next) => {
   if (err instanceof FeishuError) {
     // 缺权限时把 permission_violations 透出来，端侧能直接提示去补授权
-    log.warn(`飞书接口错误 ${req.method} ${req.originalUrl}: ${err.message}`);
+    log.warn(`飞书接口错误 ${req.method} ${req.path}: ${err.message}`);
 
     /**
      * 99991679 = 用户授权里没有这个 scope。
@@ -98,7 +98,7 @@ app.use((err, req, res, _next) => {
       detail: err.payload,
     });
   }
-  log.error(`未处理异常 ${req.method} ${req.originalUrl}`, err);
+  log.error(`未处理异常 ${req.method} ${req.path}`, err);
   res.status(500).json({ error: 'internal_error', message: err?.message ?? 'unknown' });
 });
 

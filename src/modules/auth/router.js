@@ -12,14 +12,7 @@ export function createAuthRouter(auth) {
   /** ① 发起设备码登录 */
   router.post('/device/start', async (req, res, next) => {
     try {
-      const result = await auth.startDeviceLogin({
-        clientInfo: {
-          platform: req.get('x-client-platform') ?? 'unknown',
-          model: req.get('x-client-model') ?? '',
-          appVersion: req.get('x-client-version') ?? '',
-          ip: req.ip,
-        },
-      });
+      const result = await auth.startDeviceLogin();
       res.json(result);
     } catch (err) {
       next(err);
@@ -44,15 +37,13 @@ export function createAuthRouter(auth) {
   /** ③ 取当前用户 */
   router.get('/me', authed, async (req, res, next) => {
     try {
-      const token = await auth.getFreshAccessToken(req.session);
+      await auth.getFreshAccessToken(req.session);
       res.json({
         user: publicUser(req.session),
         tokenValidFor: Math.max(0, req.session.accessExpiresAt - Date.now()),
         hasRefreshToken: Boolean(req.session.refreshToken),
         scope: req.session.scope ?? '',
         reauthorizationRequired: auth.needsScopeAuthorization(req.session),
-        // 便于排查：确认拿到的确实是有效凭据
-        accessTokenPrefix: token.slice(0, 12),
       });
     } catch (err) {
       next(err);

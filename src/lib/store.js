@@ -14,7 +14,7 @@ const require_ = createRequire(import.meta.url);
  *
  * 两种实现：
  *  - JsonStore   ：一个名字一个 JSON 文件，全量写盘（原来的实现，保留作兜底）
- *  - SqliteStore ：一个 db 文件、一张 kv 表，按 store 名字分区，单条 upsert 落库
+ *  - SqliteStore ：一个 db 文件，每类数据一张表，单条 upsert 落库
  *
  * 为什么选 node:sqlite 而不是 better-sqlite3：零依赖、同步 API、Node 22 内置。
  * 它是实验特性（启动会打一条 ExperimentalWarning），所以 Node < 22.5 时自动回退 JSON。
@@ -102,16 +102,47 @@ export class JsonStore {
 
 /* ----------------------------- SqliteStore ----------------------------- */
 
-/** 一个 db 文件一张 kv 表：store 列区分 logical store（sessions-live / docs-pins / …） */
-const SCHEMA = `
-  CREATE TABLE IF NOT EXISTS kv (
-    store      TEXT    NOT NULL,
-    key        TEXT    NOT NULL,
-    value      TEXT    NOT NULL,
-    updated_at INTEGER NOT NULL,
-    PRIMARY KEY (store, key)
-  );
-`;
+const SQLITE_TABLES = {
+  'sessions-live': 'sessions_live',
+  'docs-pins': 'docs_pins',
+  'im-read': 'im_read',
+  'im-scheduled': 'im_scheduled',
+};
+
+function initializeTables(db) {
+  const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all().map(row => row.name));
+  const stores = Object.entries(SQLITE_TABLES);
+  if (!tables.has('kv') && !tables.has('sessions_mock') && stores.every(([, table]) => tables.has(table))) return;
+
+  // Move the old records and create their new tables in one transaction.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const legacyTable = db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'kv'").get();
+    db.exec('DROP TABLE IF EXISTS sessions_mock');
+    if (legacyTable) db.prepare('DELETE FROM kv WHERE store = ?').run('sessions-mock');
+    for (const [store, table] of stores) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS ${table} (
+          key        TEXT    NOT NULL PRIMARY KEY,
+          value      TEXT    NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+      `);
+      if (legacyTable) {
+        db.prepare(`
+          INSERT OR IGNORE INTO ${table} (key, value, updated_at)
+          SELECT key, value, updated_at FROM kv WHERE store = ?
+        `).run(store);
+        db.prepare('DELETE FROM kv WHERE store = ?').run(store);
+      }
+    }
+    if (legacyTable && !db.prepare('SELECT 1 FROM kv LIMIT 1').get()) db.exec('DROP TABLE kv');
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
 
 /**
  * SQLite 版：每次 set 立即 upsert（同步 API，几十微秒），不再靠定时全量刷盘。
@@ -122,24 +153,31 @@ const SCHEMA = `
  */
 export class SqliteStore {
   constructor({ dbPath, name, legacyFile, DatabaseSync }) {
+    if (!Object.hasOwn(SQLITE_TABLES, name)) throw new Error(`未知的 SQLite 存储：${name}`);
+    const table = SQLITE_TABLES[name];
     this.name = name;
     this.dbPath = dbPath;
     this.legacyFile = legacyFile;
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     this.db = new DatabaseSync(dbPath);
-    // WAL：多进程同时读 + 单写，比默认的 rollback journal 更适合服务端
-    this.db.exec('PRAGMA journal_mode = WAL;');
-    this.db.exec('PRAGMA busy_timeout = 5000;');
-    this.db.exec(SCHEMA);
-    this.stmtGet = this.db.prepare('SELECT value FROM kv WHERE store = ? AND key = ?');
-    this.stmtSet = this.db.prepare(
-      'INSERT INTO kv (store, key, value, updated_at) VALUES (?, ?, ?, ?) ' +
-        'ON CONFLICT(store, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
-    );
-    this.stmtDelete = this.db.prepare('DELETE FROM kv WHERE store = ? AND key = ?');
-    this.stmtEntries = this.db.prepare('SELECT key, value FROM kv WHERE store = ? ORDER BY key');
-    this.stmtCount = this.db.prepare('SELECT COUNT(*) AS n FROM kv WHERE store = ?');
-    this.#migrateLegacy();
+    try {
+      // WAL：多进程同时读 + 单写，比默认的 rollback journal 更适合服务端
+      this.db.exec('PRAGMA busy_timeout = 5000;');
+      this.db.exec('PRAGMA journal_mode = WAL;');
+      initializeTables(this.db);
+      this.stmtGet = this.db.prepare(`SELECT value FROM ${table} WHERE key = ?`);
+      this.stmtSet = this.db.prepare(
+        `INSERT INTO ${table} (key, value, updated_at) VALUES (?, ?, ?) ` +
+          'ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
+      );
+      this.stmtDelete = this.db.prepare(`DELETE FROM ${table} WHERE key = ?`);
+      this.stmtEntries = this.db.prepare(`SELECT key, value FROM ${table} ORDER BY key`);
+      this.stmtCount = this.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`);
+      this.#migrateLegacy();
+    } catch (err) {
+      this.db.close();
+      throw err;
+    }
   }
 
   get kind() {
@@ -154,7 +192,7 @@ export class SqliteStore {
    */
   #migrateLegacy() {
     if (!this.legacyFile || !fs.existsSync(this.legacyFile)) return;
-    const count = Number(this.stmtCount.get(this.name)?.n ?? 0);
+    const count = Number(this.stmtCount.get()?.n ?? 0);
     if (count > 0) return;
     try {
       const data = JSON.parse(fs.readFileSync(this.legacyFile, 'utf8'));
@@ -163,7 +201,7 @@ export class SqliteStore {
       // 一个事务写完，避免导一半断电留下半截数据
       this.db.exec('BEGIN');
       try {
-        for (const [k, v] of rows) this.stmtSet.run(this.name, k, JSON.stringify(v), Date.now());
+        for (const [k, v] of rows) this.stmtSet.run(k, JSON.stringify(v), Date.now());
         this.db.exec('COMMIT');
       } catch (err) {
         this.db.exec('ROLLBACK');
@@ -177,7 +215,7 @@ export class SqliteStore {
   }
 
   get(key, fallback = undefined) {
-    const row = this.stmtGet.get(this.name, key);
+    const row = this.stmtGet.get(key);
     if (!row) return fallback;
     try {
       return JSON.parse(row.value);
@@ -189,15 +227,15 @@ export class SqliteStore {
   }
 
   set(key, value) {
-    this.stmtSet.run(this.name, key, JSON.stringify(value), Date.now());
+    this.stmtSet.run(key, JSON.stringify(value), Date.now());
   }
 
   delete(key) {
-    this.stmtDelete.run(this.name, key);
+    this.stmtDelete.run(key);
   }
 
   entries() {
-    return this.stmtEntries.all(this.name).map((row) => {
+    return this.stmtEntries.all().map((row) => {
       try {
         return [row.key, JSON.parse(row.value)];
       } catch {
@@ -239,6 +277,7 @@ function loadSqlite() {
  */
 export function createStore(name, { cfg, file } = {}) {
   const legacyFile = file ?? path.join(cfg.dataDir, `${name}.json`);
+  if (name === 'sessions-mock') return new JsonStore(legacyFile);
   if (cfg.storeDriver === 'sqlite') {
     const sqlite = loadSqlite();
     if (!sqlite) {

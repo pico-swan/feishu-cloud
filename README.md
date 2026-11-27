@@ -7,3 +7,5 @@
 3. 运行 `npm start`。默认监听端口为 `8787`。访问 `GET /health`，确认 `ok` 为 `true`、`mode` 为 `live`、`storage.driver` 为 `sqlite`。
 
 SQLite 数据库默认位于 `data/relay.db`。部署时将整个 `data/` 目录放在持久化磁盘上，或通过 `DATA_DIR` 指定持久化目录。
+
+数据分别保存在 `sessions_live`（登录会话）、`docs_pins`（文档置顶）、`im_read`（会话已读进度）和 `im_scheduled`（定时消息）。从旧版升级时，中继会在启动时自动迁移 `kv` 表里的记录。

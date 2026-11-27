@@ -35,6 +35,13 @@ export class AuthService {
     // mock 与 live 分开落库：否则联调时留下的假会话会被真实环境当成有效登录态加载
     const storeName = `sessions-${cfg.mock ? 'mock' : 'live'}`;
     this.store = store ?? createStore(storeName, { cfg });
+    for (const [token, session] of this.store.entries()) {
+      if (!session) continue;
+      const { clientInfo, lastSeenAt, unionId, enName, ...current } = session;
+      if ([clientInfo, lastSeenAt, unionId, enName].some((value) => value !== undefined)) {
+        this.store.set(token, current);
+      }
+    }
 
     /** 进行中的授权流程，只存在内存里，短命 */
     this.deviceSessions = new Map();
@@ -49,7 +56,7 @@ export class AuthService {
   }
 
   /** ① 端发起登录：拿到短码与二维码链接 */
-  async startDeviceLogin({ clientInfo = {} } = {}) {
+  async startDeviceLogin() {
     const device = await this.provider.startDeviceAuthorization();
     const sessionId = randomToken();
 
@@ -63,7 +70,6 @@ export class AuthService {
       expiresAt: Date.now() + device.expiresIn * 1000,
       status: DeviceStatus.PENDING,
       notice: null,
-      clientInfo,
       requestedScopes: [...this.cfg.scopes],
       userSession: null,
       error: null,
@@ -73,7 +79,7 @@ export class AuthService {
     };
     this.deviceSessions.set(sessionId, record);
 
-    log.info(`发起设备授权 user_code=${record.userCode} interval=${record.interval}s`);
+    log.info(`发起设备授权 interval=${record.interval}s`);
     this.#runPoller(record);
 
     return {
@@ -166,7 +172,7 @@ export class AuthService {
     const profile = await this.provider.getUserInfo(tokens.accessToken);
     const session = {
       token: randomToken(),
-      ...profile,
+      ...publicUser(profile),
       accessToken: tokens.accessToken,
       accessExpiresAt: Date.now() + tokens.accessExpiresIn * 1000,
       refreshToken: tokens.refreshToken,
@@ -174,8 +180,6 @@ export class AuthService {
       scope: tokens.scope,
       requestedScopes: record.requestedScopes,
       createdAt: Date.now(),
-      lastSeenAt: Date.now(),
-      clientInfo: record.clientInfo,
     };
 
     // 同一用户重新登录时作废旧会话，避免 refresh_token 多份并存
@@ -215,7 +219,6 @@ export class AuthService {
       this.store.delete(token);
       return null;
     }
-    session.lastSeenAt = Date.now();
     return session;
   }
 
