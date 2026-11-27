@@ -64,6 +64,7 @@ export class AuthService {
       status: DeviceStatus.PENDING,
       notice: null,
       clientInfo,
+      requestedScopes: [...this.cfg.scopes],
       userSession: null,
       error: null,
       finished: false,
@@ -171,6 +172,7 @@ export class AuthService {
       refreshToken: tokens.refreshToken,
       refreshExpiresAt: tokens.refreshExpiresIn ? Date.now() + tokens.refreshExpiresIn * 1000 : 0,
       scope: tokens.scope,
+      requestedScopes: record.requestedScopes,
       createdAt: Date.now(),
       lastSeenAt: Date.now(),
       clientInfo: record.clientInfo,
@@ -253,6 +255,13 @@ export class AuthService {
 
     this.refreshing.set(session.token, task);
     return task;
+  }
+
+  needsScopeAuthorization(session) {
+    const latest = this.store.get(session.token) ?? session;
+    const granted = (latest.scope ?? '').split(/[\s,]+/).filter(Boolean);
+    const covered = new Set([...granted, ...(latest.requestedScopes ?? [])]);
+    return this.cfg.scopes.some((scope) => !covered.has(scope));
   }
 
   /**

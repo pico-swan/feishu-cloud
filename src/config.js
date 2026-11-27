@@ -60,9 +60,7 @@ export const config = {
    * 光改这个默认值没用。具体缺少哪个 scope，接口会返回 99991679 + permission_violations，
    * 中继统一转成 403 need_reauth，端侧据此提示重新登录。
    */
-  scopes: (
-    process.env.FEISHU_SCOPES ??
-    [
+  scopes: [...new Set([
       'offline_access',
       'contact:user.base:readonly',
       'contact:contact.base:readonly',
@@ -83,6 +81,7 @@ export const config = {
       'approval:approval:readonly',
       'drive:drive',
       'drive:drive:readonly',
+      'drive:file:favorite',
       'docx:document',
       'docx:document:readonly',
       'sheets:spreadsheet',
@@ -91,10 +90,8 @@ export const config = {
       'bitable:app:readonly',
       'wiki:wiki',
       'wiki:wiki:readonly',
-    ].join(' ')
-  )
-    .split(/[\s,]+/)
-    .filter(Boolean),
+      ...(process.env.FEISHU_SCOPES ?? '').split(/[\s,]+/).filter(Boolean),
+  ])],
 
   /** 飞书事件订阅的校验配置。没配就跳过校验，webhook / WS 扇出仍可用。 */
   encryptKey: credential('FEISHU_ENCRYPT_KEY'),

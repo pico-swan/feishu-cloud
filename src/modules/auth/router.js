@@ -50,6 +50,7 @@ export function createAuthRouter(auth) {
         tokenValidFor: Math.max(0, req.session.accessExpiresAt - Date.now()),
         hasRefreshToken: Boolean(req.session.refreshToken),
         scope: req.session.scope ?? '',
+        reauthorizationRequired: auth.needsScopeAuthorization(req.session),
         // 便于排查：确认拿到的确实是有效凭据
         accessTokenPrefix: token.slice(0, 12),
       });

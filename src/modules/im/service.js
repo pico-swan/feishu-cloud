@@ -941,7 +941,7 @@ export class ImService {
     };
   }
 
-  /** GET /im/messages/:messageId/read-users —— 已读回执（仅机器人自己发的消息可查） */
+  /** 查询当前用户所发消息的已读回执，使用该用户的访问令牌。 */
   async readUsers(session, messageId, pageToken = '') {
     if (!messageId) throw new Error('缺少 message_id');
     if (this.isMock) return mockReadUsers(messageId, pageToken);
