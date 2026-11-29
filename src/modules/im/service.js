@@ -467,7 +467,8 @@ export class ImService {
     if (!chatId) throw new Error('缺少 chat_id');
     const key = this.readKey(session);
     const all = { ...(this.read.get(key, {}) ?? {}) };
-    const at = Number(atMs) > 0 ? Number(atMs) : Date.now();
+    const now = Date.now();
+    const at = Math.max(Number(all[chatId]) || 0, Math.min(Number(atMs) > 0 ? Number(atMs) : now, now));
     all[chatId] = at;
     this.read.set(key, all);
     return { ok: true, chatId, lastReadMs: at, fetchedAt: Date.now() };
@@ -600,25 +601,26 @@ export class ImService {
       // 只在这条群确实比读标记新时才多打一次接口，平时列表不产生额外请求
       if (chat.lastReadMs > 0 && chat.latestMs > chat.lastReadMs) {
         try {
-          const res = await this.authed(session, 'GET', '/open-apis/im/v1/messages', {
-            query: {
-              container_id_type: 'chat',
-              container_id: chat.chatId,
-              // 飞书这个接口的 start_time 是「秒」级时间戳字符串（传毫秒会报 end_time < start_time）
-              start_time: String(Math.floor(chat.lastReadMs / 1000)),
-              page_size: 50,
-              sort_type: 'ByCreateTimeAsc',
-            },
-          });
-          const mine = session?.openId ?? '';
-          chat.unread = (res?.data?.items ?? []).filter((m) => {
-            // 自己发的不算未读
-            if ((m.sender?.id ?? '') === mine) return false;
-            // 「XX 加入了群聊」「这条消息已被撤回」这类系统提示不是内容，不计入未读
-            if ((m.sender?.sender_type ?? '') === 'system') return false;
-            if ((m.msg_type ?? '') === 'system') return false;
-            return true;
-          }).length;
+          let cursor = '';
+          let count = 0;
+          const seen = new Set();
+          do {
+            const { data } = await this.authed(session, 'GET', '/open-apis/im/v1/messages', {
+              query: {
+                container_id_type: 'chat', container_id: chat.chatId,
+                start_time: String(Math.floor(chat.lastReadMs / 1000)), page_size: 50,
+                sort_type: 'ByCreateTimeAsc', ...(cursor ? { page_token: cursor } : {}),
+              },
+            });
+            for (const msg of data?.items ?? []) {
+              if (Number(msg.create_time) > chat.lastReadMs && msg.sender?.id !== session.openId &&
+                  msg.sender?.sender_type !== 'system' && msg.msg_type !== 'system' && !msg.deleted) count++;
+            }
+            cursor = data?.has_more ? data.page_token : '';
+            if (seen.has(cursor)) break;
+            seen.add(cursor);
+          } while (cursor && count < 100);
+          chat.unread = Math.min(count, 100);
         } catch (err) {
           log.debug(`未读数统计失败 chat=${chat.chatId}：${err?.message ?? err}`);
         }

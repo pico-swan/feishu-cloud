@@ -95,6 +95,22 @@ export class DocsService {
   }
 
   /** 统一带 user_access_token 调飞书 */
+  async uploadPart(session, uploadId, seq, bytes) {
+    const token = await this.auth.getFreshAccessToken(session);
+    const form = new FormData();
+    form.set('upload_id', uploadId);
+    form.set('seq', String(seq));
+    form.set('size', String(bytes.length));
+    form.set('file', new Blob([bytes]), 'part');
+    const response = await fetch(`${this.cfg.openBase}/open-apis/drive/v1/files/upload_part`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form,
+    });
+    const result = await response.json();
+    if (!response.ok || result.code !== 0) {
+      throw new FeishuError(result.msg || '上传分片失败', { httpStatus: response.status, code: result.code });
+    }
+  }
+
   async authed(session, method, path, { query, body } = {}) {
     const token = await this.auth.getFreshAccessToken(session);
     return feishuRequest(`${this.cfg.openBase}${path}`, {

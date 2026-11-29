@@ -281,6 +281,32 @@ export function createDocsModule(docs, auth) {
 
   /* ------------------------- drive ------------------------- */
 
+  router.get('/drive/upload-part', authed, (_req, res) => res.json({ supported: true }));
+
+  router.post('/drive/upload-part', authed, async (req, res, next) => {
+    try {
+      const { uploadId, seq, content } = req.body ?? {};
+      if (typeof uploadId !== 'string' || !uploadId || !Number.isSafeInteger(seq) || seq < 0 ||
+          typeof content !== 'string' || !content || content.length > 22369624) {
+        return res.status(400).json({ message: '上传分片参数无效' });
+      }
+      await docs.uploadPart(req.session, uploadId, seq, Buffer.from(content, 'base64'));
+      res.json({ ok: true });
+    } catch (err) { next(err); }
+  });
+
+  router.delete('/drive/files/:token', authed, async (req, res, next) => {
+    try {
+      const type = String(req.query.type ?? '');
+      if (!['file', 'doc', 'docx', 'sheet', 'bitable', 'mindnote', 'slides', 'folder'].includes(type)) {
+        return res.status(400).json({ message: '不支持删除此资源类型' });
+      }
+      const result = await docs.authed(req.session, 'DELETE',
+        '/open-apis/drive/v1/files/' + encodeURIComponent(req.params.token), { query: { type } });
+      res.json({ taskId: result?.data?.task_id || '' });
+    } catch (err) { next(err); }
+  });
+
   /** 协作者列表。GET /docs/drive/files/:token/permissions?type=docx（type 为云文档类型，必填） */
   router.get('/drive/files/:token/permissions', authed, async (req, res, next) => {
     try {
@@ -459,6 +485,7 @@ export function createDocsModule(docs, auth) {
       'GET /docs/wiki/spaces',
       'GET /docs/wiki/spaces/:spaceId/nodes',
       'GET /docs/wiki/nodes/:nodeToken',
+      'DELETE /docs/drive/files/:token',
       'GET /docs/drive/files/:token/permissions',
       'GET /docs/drive/files/:token/comments',
       'POST /docs/drive/files/:token/comments',
