@@ -63,12 +63,13 @@ export class CalendarService {
     });
   }
 
-  async authedPost(session, path, body = {}) {
+  async authedPost(session, path, body = {}, query) {
     const token = await this.auth.getFreshAccessToken(session);
     return feishuRequest(`${this.cfg.openBase}${path}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body,
+      query,
     });
   }
 
@@ -89,26 +90,118 @@ export class CalendarService {
     });
   }
 
+  async primaryCalendar(session) {
+    if (this.isMock) return this.calendarDetail(session, 'mock-primary');
+
+    const res = await this.authedPost(session, '/open-apis/calendar/v4/calendars/primary');
+    const data = res?.data ?? {};
+    const calendar = [data.calendar, data.calendars?.[0]?.calendar, data.calendars?.[0], data]
+      .find(candidate => candidate?.calendar_id) ?? null;
+    if (calendar?.calendar_id) this.primaryIds.set(session.openId, calendar.calendar_id);
+    return { calendar, mock: false };
+  }
+
   async primaryCalendarId(session) {
     const cached = this.primaryIds.get(session.openId);
     if (cached) return cached;
+    const { calendar } = await this.primaryCalendar(session);
+    if (!calendar?.calendar_id) throw new Error('没有从主日历接口拿到 calendar_id');
+    return calendar.calendar_id;
+  }
 
-    // 注意是 POST。写成 GET 时飞书会先报权限错，把方法错误盖住，很容易排查半天
-    const res = await this.authedPost(session, '/open-apis/calendar/v4/calendars/primary');
-    const data = res?.data ?? {};
-    const id =
-      data.calendar?.calendar_id ??
-      data.calendars?.[0]?.calendar?.calendar_id ??
-      data.calendars?.[0]?.calendar_id ??
-      data.calendar_id;
-
-    if (!id) {
-      log.warn(`主日历响应无法解析：${JSON.stringify(data).slice(0, 300)}`);
-      throw new Error('没有从主日历接口拿到 calendar_id');
+  async searchCalendars(session, keyword, pageToken) {
+    if (this.isMock) {
+      const items = mockCalendars().calendars.filter(item => item.name.includes(keyword))
+        .map(item => ({ calendar_id: item.id, summary: item.name, type: item.type, role: item.role }));
+      return { items, nextPageToken: null, mock: true };
     }
-    log.info(`主日历 ${id}（响应形状 ${JSON.stringify(data).slice(0, 160)}）`);
-    this.primaryIds.set(session.openId, id);
-    return id;
+    const { data } = await this.authedPost(session, '/open-apis/calendar/v4/calendars/search',
+      { query: keyword }, { page_token: pageToken });
+    return { items: data?.items ?? [], nextPageToken: data?.page_token || null, mock: false };
+  }
+
+  async searchEvents(session, { calendarId, keyword, startMs, endMs, pageToken }) {
+    if (this.isMock) {
+      const { events } = await this.listEvents(session, { calendarId, startMs, endMs });
+      return { events: events.filter(item => item.title.includes(keyword)), nextPageToken: null, mock: true };
+    }
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/events/search`;
+    const body = { query: keyword };
+    if (startMs !== undefined) {
+      body.filter = {
+        start_time: { timestamp: String(Math.floor(startMs / 1000)) },
+        end_time: { timestamp: String(Math.floor(endMs / 1000)) },
+      };
+    }
+    const { data } = await this.authedPost(session, path, body, { page_token: pageToken, user_id_type: 'open_id' });
+    return {
+      events: (data?.items ?? []).map(item => normalizeEvent(item, true)),
+      nextPageToken: data?.has_more === false ? null : data?.page_token || null, mock: false,
+    };
+  }
+
+  async eventInstanceView(session, { calendarId, startMs, endMs }) {
+    if (this.isMock) return this.listEvents(session, { calendarId, startMs, endMs });
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/events/instance_view`;
+    const { data } = await this.authedGet(session, path, {
+      start_time: Math.floor(startMs / 1000), end_time: Math.floor(endMs / 1000), user_id_type: 'open_id',
+    });
+    const events = (data?.items ?? []).map(item => ({
+      ...normalizeEvent(item, true), isException: Boolean(item.is_exception),
+    }));
+    return { calendarId, startMs, endMs, events, mock: false };
+  }
+
+  async setEventSubscription(session, calendarId, subscribe) {
+    if (this.isMock) return { calendarId, subscribed: subscribe, mock: true };
+    const suffix = subscribe ? 'subscription' : 'unsubscription';
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/events/${suffix}`;
+    await this.authedPost(session, path);
+    return { calendarId, subscribed: subscribe, mock: false };
+  }
+
+  async calendarDetail(session, calendarId) {
+    if (this.isMock) {
+      const item = mockCalendars().calendars.find(calendar => calendar.id === calendarId);
+      return { calendar: item ? { calendar_id: item.id, summary: item.name, type: item.type, role: item.role } : null, mock: true };
+    }
+    const res = await this.authedGet(session, `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}`);
+    return { calendar: res?.data?.calendar ?? (res?.data?.calendar_id ? res.data : null), mock: false };
+  }
+
+  async writeCalendar(session, properties, calendarId = '') {
+    if (this.isMock) return { calendar: { calendar_id: calendarId || 'mock-shared', ...properties }, mock: true };
+    const path = '/open-apis/calendar/v4/calendars';
+    const res = calendarId
+      ? await this.authedPatch(session, `${path}/${encodeURIComponent(calendarId)}`, properties)
+      : await this.authedPost(session, path, { ...properties, permissions: 'private' });
+    return { calendar: res?.data?.calendar ?? (res?.data?.calendar_id ? res.data : null), mock: false };
+  }
+
+  async calendarAcls(session, calendarId, pageToken) {
+    if (this.isMock) return { items: [], nextPageToken: '', truncated: false, mock: true };
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/acls`;
+    const { items, nextPageToken, truncated } = await this.#paginate(
+      token => this.authedGet(session, path, {
+        page_size: 50,
+        user_id_type: 'open_id',
+        ...(token ? { page_token: token } : {}),
+      }),
+      res => res?.data?.acls ?? res?.data?.items ?? [],
+      pageToken,
+    );
+    return { items, nextPageToken, truncated, mock: false };
+  }
+
+  async batchCalendarDetails(session, calendarIds) {
+    if (this.isMock) {
+      const results = await Promise.all(calendarIds.map(id => this.calendarDetail(session, id)));
+      return { calendars: results.map(result => result.calendar).filter(Boolean), mock: true };
+    }
+    const res = await this.authedPost(session, '/open-apis/calendar/v4/calendars/mget', {
+      calendar_ids: calendarIds,
+    });
+    return { calendars: res?.data?.calendars ?? [], mock: false };
   }
 
   /**
@@ -203,7 +296,7 @@ export class CalendarService {
         page_size: 100,
         ...(token ? { page_token: token } : {}),
       }),
-      (res) => (res?.data?.calendars ?? []).map((c) => c?.calendar ?? c),
+      (res) => (res?.data?.calendar_list ?? res?.data?.calendars ?? []).map((c) => c?.calendar ?? c),
       pageToken,
     );
 
@@ -388,13 +481,17 @@ export class CalendarService {
   }
 
   async removeAttendee(session, { eventId, calendarId, attendeeId, notify }) {
+    return this.removeAttendees(session, { eventId, calendarId, attendeeIds: [attendeeId], notify });
+  }
+
+  async removeAttendees(session, { eventId, calendarId, attendeeIds, notify }) {
     const { path, key } = await this.#attendeeTarget(session, calendarId, eventId);
     if (this.isMock) {
       const items = this.#mockAttendeeItems(key, eventId);
-      this.mockAttendees.set(key, items.filter((item) => item.attendeeId !== attendeeId || item.organizer));
+      this.mockAttendees.set(key, items.filter((item) => !attendeeIds.includes(item.attendeeId) || item.organizer));
     } else {
       await this.authedPost(session, `${path}/batch_delete`, {
-        attendee_ids: [attendeeId],
+        attendee_ids: attendeeIds,
         need_notification: notify,
       });
     }

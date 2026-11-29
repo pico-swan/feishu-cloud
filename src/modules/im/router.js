@@ -4,6 +4,11 @@ import { requireSession } from '../../lib/session-guard.js';
 
 const log = createLogger('im:router');
 
+function validMessageIds(ids) {
+  return Array.isArray(ids) && ids.length > 0 && ids.length <= 50 &&
+    ids.every(id => typeof id === 'string' && /^om_[a-zA-Z0-9]+$/.test(id));
+}
+
 export function createImModule(im, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -54,9 +59,12 @@ export function createImModule(im, auth) {
   /** 更新群公告。PUT /im/chats/:chatId/announcement {content} */
   router.put('/chats/:chatId/announcement', authed, async (req, res, next) => {
     try {
-      res.json(
-        await im.updateAnnouncement(req.session, String(req.params.chatId), req.body?.content),
-      );
+      const { content } = req.body ?? {};
+      if (typeof content !== 'string') {
+        return res.status(400).json({ error: 'invalid_announcement', message: '请提供公告正文' });
+      }
+      const result = await im.updateAnnouncement(req.session, String(req.params.chatId), content);
+      res.status(result.ok ? 200 : 409).json(result);
     } catch (err) {
       next(err);
     }
@@ -77,6 +85,28 @@ export function createImModule(im, auth) {
       res.json(
         await im.updateChatSettings(req.session, String(req.params.chatId), req.body ?? {}),
       );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 群发言权限明细。GET /im/chats/:chatId/moderation?page_token= */
+  router.get('/chats/:chatId/moderation', authed, async (req, res, next) => {
+    try {
+      res.json(await im.chatModeration(req.session, req.params.chatId, String(req.query.page_token ?? '')));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 生成群分享链接。POST /im/chats/:chatId/link { validity_period? } */
+  router.post('/chats/:chatId/link', authed, async (req, res, next) => {
+    const validityPeriod = req.body?.validity_period ?? 'week';
+    if (!['week', 'year', 'permanently'].includes(validityPeriod)) {
+      return res.status(400).json({ error: 'invalid_validity_period', message: '请选择有效的链接期限' });
+    }
+    try {
+      res.json(await im.chatShareLink(req.session, req.params.chatId, validityPeriod));
     } catch (err) {
       next(err);
     }
@@ -115,6 +145,32 @@ export function createImModule(im, auth) {
           pageToken: String(req.query.page_token ?? ''),
         }),
       );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量获取消息详情。POST /im/messages/batch { message_ids } */
+  router.post('/messages/batch', authed, async (req, res, next) => {
+    const messageIds = req.body?.message_ids;
+    if (!validMessageIds(messageIds)) {
+      return res.status(400).json({ error: 'invalid_message_ids', message: '请提供 1 到 50 个有效消息 ID' });
+    }
+    try {
+      res.json(await im.batchMessages(req.session, [...new Set(messageIds)]));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量查询当前用户的消息已读状态。POST /im/messages/read-status { message_ids } */
+  router.post('/messages/read-status', authed, async (req, res, next) => {
+    const messageIds = req.body?.message_ids;
+    if (!validMessageIds(messageIds)) {
+      return res.status(400).json({ error: 'invalid_message_ids', message: '请提供 1 到 50 个有效消息 ID' });
+    }
+    try {
+      res.json(await im.readStatus(req.session, [...new Set(messageIds)]));
     } catch (err) {
       next(err);
     }
@@ -376,10 +432,14 @@ export function createImModule(im, auth) {
       'PUT /im/chats/:chatId/announcement',
       'GET /im/chats/:chatId/settings',
       'PUT /im/chats/:chatId/settings',
+      'GET /im/chats/:chatId/moderation',
+      'POST /im/chats/:chatId/link',
       'PUT /im/chats/:chatId/moderation',
       'GET /im/messages',
       'GET /im/messages/:messageId',
       'GET /im/messages/:messageId/read-users',
+      'POST /im/messages/batch',
+      'POST /im/messages/read-status',
       'GET /im/messages/:messageId/reactions',
       'POST /im/send',
       'GET /im/scheduled',

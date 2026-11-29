@@ -46,9 +46,9 @@ function normalizeError(httpStatus, body) {
 /**
  * @param {string} url
  * @param {object} opts
- * @param {'json'|'form'|'none'} [opts.bodyType]
+ * @param {'json'|'form'|'multipart'|'none'} [opts.bodyType]
  */
-export async function feishuRequest(url, { method = 'GET', headers = {}, body, bodyType = 'json', query } = {}) {
+export async function feishuRequest(url, { method = 'GET', headers = {}, body, bodyType = 'json', query, timeoutMs = TIMEOUT_MS } = {}) {
   const target = new URL(url);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
@@ -58,7 +58,9 @@ export async function feishuRequest(url, { method = 'GET', headers = {}, body, b
 
   const init = { method, headers: { Accept: 'application/json', ...headers } };
   if (body !== undefined) {
-    if (bodyType === 'form') {
+    if (bodyType === 'multipart') {
+      init.body = body;
+    } else if (bodyType === 'form') {
       init.headers['Content-Type'] = 'application/x-www-form-urlencoded';
       init.body = new URLSearchParams(
         Object.entries(body).filter(([, v]) => v !== undefined && v !== null),
@@ -70,7 +72,7 @@ export async function feishuRequest(url, { method = 'GET', headers = {}, body, b
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res;
   let text;
   try {

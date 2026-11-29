@@ -15,16 +15,17 @@ const MAX_DEPT_PAGES = 5;
 
 /**
  * 拉部门列表。
- * @param {{asApp: Function, parentId?: string, fetchChild?: boolean, maxPages?: number}} opts
+ * @param {{asApp: Function, authed?: Function, parentId?: string, fetchChild?: boolean, maxPages?: number}} opts
  * @returns {Promise<{items: Array, truncated: boolean}>}
  */
-export async function listDepartments({ asApp, parentId = '0', fetchChild = false, maxPages = MAX_DEPT_PAGES } = {}) {
+export async function listDepartments({ asApp, authed, parentId = '0', fetchChild = false, maxPages = MAX_DEPT_PAGES } = {}) {
   const raw = [];
   let pageToken;
   let hasMore = true;
   let truncated = false;
   for (let page = 0; hasMore && page < maxPages; page++) {
-    const res = await asApp('GET', '/open-apis/contact/v3/departments', {
+    const path = '/open-apis/contact/v3/departments';
+    const options = {
       query: {
         parent_department_id: parentId || '0',
         page_size: 50,
@@ -33,7 +34,14 @@ export async function listDepartments({ asApp, parentId = '0', fetchChild = fals
         ...(fetchChild ? { fetch_child: true } : {}),
         ...(pageToken ? { page_token: pageToken } : {}),
       },
-    });
+    };
+    let res;
+    try {
+      res = await asApp('GET', path, options);
+    } catch (err) {
+      if (err.code !== 40004 || !authed) throw err;
+      return listDepartments({ asApp: authed, parentId, fetchChild, maxPages });
+    }
     raw.push(...(res?.data?.items ?? []));
     pageToken = res?.data?.page_token ?? '';
     hasMore = Boolean(res?.data?.has_more) && Boolean(pageToken);
@@ -65,7 +73,7 @@ export async function scanMembers({
   maxPagesPerDept = 2,
   log,
 } = {}) {
-  const depts = await listDepartments({ asApp, parentId: '0', fetchChild: true });
+  const depts = await listDepartments({ asApp, authed, parentId: '0', fetchChild: true });
   const ids = [...new Set(['0', ...depts.items.map((d) => d.departmentId)].filter(Boolean))];
   const targets = ids.slice(0, maxDepartments);
   const truncated = depts.truncated || ids.length > targets.length;
@@ -78,10 +86,9 @@ export async function scanMembers({
       const res = await authed('GET', '/open-apis/contact/v3/users/find_by_department', {
         query: {
           department_id: departmentId,
-          // page_size 上限 50；根部门 '0' 属 department_id 体系，用默认类型即可
           page_size: 50,
           user_id_type: 'open_id',
-          department_id_type: 'department_id',
+          department_id_type: 'open_department_id',
           ...(pageToken ? { page_token: pageToken } : {}),
         },
       });

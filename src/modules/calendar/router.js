@@ -5,6 +5,21 @@ import { FeishuError } from '../../feishu/http.js';
 
 const log = createLogger('calendar:router');
 
+function validTimeRange(startMs, endMs) {
+  return Number.isSafeInteger(startMs) && Number.isSafeInteger(endMs) &&
+    startMs > 0 && endMs <= 8.64e15 && Math.floor(endMs / 1000) > Math.floor(startMs / 1000);
+}
+
+function changeEventSubscription(calendar, subscribe) {
+  return async (req, res, next) => {
+    try {
+      res.json(await calendar.setEventSubscription(req.session, req.params.calendarId, subscribe));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createCalendarModule(calendar, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -28,6 +43,127 @@ export function createCalendarModule(calendar, auth) {
   router.get('/calendars', authed, async (req, res, next) => {
     try {
       res.json(await calendar.listCalendars(req.session, { pageToken: q(req, 'page_token') }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 查询当前账号的主日历。GET /calendar/calendars/primary */
+  router.get('/calendars/primary', authed, async (req, res, next) => {
+    try {
+      res.json(await calendar.primaryCalendar(req.session));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 创建自定义日历。POST /calendar/calendars { summary, description? } */
+  router.post('/calendars', authed, async (req, res, next) => {
+    const { summary, description } = req.body ?? {};
+    if (typeof summary !== 'string' || !summary.trim() ||
+        (description !== undefined && typeof description !== 'string')) {
+      return res.status(400).json({ error: 'invalid_calendar', message: '请输入有效的日历名称和说明' });
+    }
+    try {
+      res.json(await calendar.writeCalendar(req.session, { summary: summary.trim(), description }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 搜索日历。POST /calendar/calendars/search */
+  router.post('/calendars/search', authed, async (req, res, next) => {
+    const keyword = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+    if (!keyword) return res.status(400).json({ error: 'invalid_calendar_search', message: '请输入日历搜索词' });
+    try {
+      res.json(await calendar.searchCalendars(req.session, keyword, q(req, 'page_token')));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 搜索指定日历的日程。POST /calendar/calendars/:calendarId/events/search */
+  router.post('/calendars/:calendarId/events/search', authed, async (req, res, next) => {
+    const { query: keyword = '', start_ms: startMs, end_ms: endMs } = req.body ?? {};
+    const hasRange = startMs !== undefined || endMs !== undefined;
+    if (typeof keyword !== 'string' || (!keyword.trim() && !hasRange) ||
+        (hasRange && !validTimeRange(startMs, endMs))) {
+      return res.status(400).json({ error: 'invalid_event_search', message: '请输入日程搜索词或有效的毫秒时间范围' });
+    }
+    try {
+      res.json(await calendar.searchEvents(req.session, {
+        calendarId: req.params.calendarId, keyword: keyword.trim(), startMs, endMs, pageToken: q(req, 'page_token'),
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 查询日历的日程实例视图。GET /calendar/calendars/:calendarId/events/instance-view */
+  router.get('/calendars/:calendarId/events/instance-view', authed, async (req, res, next) => {
+    const startMs = ms(req, 'start_ms'), endMs = ms(req, 'end_ms');
+    if (!validTimeRange(startMs, endMs)) {
+      return res.status(400).json({ error: 'invalid_instance_view_range', message: '请输入有效的毫秒时间范围' });
+    }
+    try {
+      res.json(await calendar.eventInstanceView(req.session, { calendarId: req.params.calendarId, startMs, endMs }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 订阅日程变更事件。POST /calendar/calendars/:calendarId/events/subscription */
+  router.post('/calendars/:calendarId/events/subscription', authed, changeEventSubscription(calendar, true));
+
+  /** 取消订阅日程变更事件。POST /calendar/calendars/:calendarId/events/unsubscription */
+  router.post('/calendars/:calendarId/events/unsubscription', authed, changeEventSubscription(calendar, false));
+
+  /** 日历详情。GET /calendar/calendars/:calendarId */
+  router.get('/calendars/:calendarId', authed, async (req, res, next) => {
+    try {
+      res.json(await calendar.calendarDetail(req.session, req.params.calendarId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 编辑日历信息。PATCH /calendar/calendars/:calendarId */
+  router.patch('/calendars/:calendarId', authed, async (req, res, next) => {
+    const { summary, description, summary_alias: summaryAlias, color } = req.body ?? {};
+    if ([summary, description, summaryAlias, color].every(value => value === undefined) ||
+        (summary !== undefined && (typeof summary !== 'string' || !summary.trim())) ||
+        (description !== undefined && typeof description !== 'string') ||
+        (summaryAlias !== undefined && typeof summaryAlias !== 'string') ||
+        (color !== undefined && !Number.isInteger(color))) {
+      return res.status(400).json({ error: 'invalid_calendar', message: '请输入有效的日历名称、说明、别名或颜色' });
+    }
+    try {
+      res.json(await calendar.writeCalendar(req.session, {
+        summary: summary?.trim(), description, summary_alias: summaryAlias, color,
+      }, req.params.calendarId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 读取日历访问权限。GET /calendar/calendars/:calendarId/acls?page_token= */
+  router.get('/calendars/:calendarId/acls', authed, async (req, res, next) => {
+    try {
+      res.json(await calendar.calendarAcls(req.session, req.params.calendarId, q(req, 'page_token')));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量获取日历详情。POST /calendar/calendars/batch-get { calendar_ids } */
+  router.post('/calendars/batch-get', authed, async (req, res, next) => {
+    const ids = req.body?.calendar_ids;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 50 ||
+        !ids.every(id => typeof id === 'string' && id.trim())) {
+      return res.status(400).json({ error: 'invalid_calendar_ids', message: '请输入 1 到 50 个日历 ID' });
+    }
+    try {
+      res.json(await calendar.batchCalendarDetails(req.session, [...new Set(ids.map(id => id.trim()))]));
     } catch (err) {
       next(err);
     }
@@ -114,6 +250,22 @@ export function createCalendarModule(calendar, auth) {
     try {
       res.json(await calendar.removeAttendee(req.session, {
         ...eventTarget(req), attendeeId: req.params.attendeeId, notify: q(req, 'notify') !== 'false',
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量移除日程参与人。POST /calendar/events/:eventId/attendees/batch-remove */
+  router.post('/events/:eventId/attendees/batch-remove', authed, async (req, res, next) => {
+    const { attendee_ids: ids, notify = true } = req.body ?? {};
+    if (!Array.isArray(ids) || !ids.length || ids.length > 500 ||
+        !ids.every(id => typeof id === 'string' && id.trim()) || typeof notify !== 'boolean') {
+      return res.status(400).json({ error: 'invalid_attendees', message: '请选择 1 到 500 个有效的日程参与人' });
+    }
+    try {
+      res.json(await calendar.removeAttendees(req.session, {
+        ...eventTarget(req), attendeeIds: [...new Set(ids.map(id => id.trim()))], notify,
       }));
     } catch (err) {
       next(err);
@@ -231,6 +383,18 @@ export function createCalendarModule(calendar, auth) {
     router,
     routes: [
       'GET /calendar/day',
+      'GET /calendar/calendars/primary',
+      'POST /calendar/calendars',
+      'GET /calendar/calendars/:calendarId',
+      'PATCH /calendar/calendars/:calendarId',
+      'GET /calendar/calendars/:calendarId/acls',
+      'POST /calendar/calendars/batch-get',
+      'POST /calendar/calendars/search',
+      'POST /calendar/calendars/:calendarId/events/search',
+      'GET /calendar/calendars/:calendarId/events/instance-view',
+      'POST /calendar/calendars/:calendarId/events/subscription',
+      'POST /calendar/calendars/:calendarId/events/unsubscription',
+      'POST /calendar/events/:eventId/attendees/batch-remove',
       'GET /calendar/calendars',
       'GET /calendar/events',
       'GET /calendar/events/:eventId',

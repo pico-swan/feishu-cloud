@@ -28,6 +28,22 @@ export class TaskService {
     return this.cfg.mock || this.cfg.mockModules?.has('task');
   }
 
+  readResource(session, path, query = {}) {
+    return this.requestResource(session, 'GET', path, { query });
+  }
+
+  async requestResource(session, method, path, { query = {}, body } = {}) {
+    if (this.isMock()) return { mock: true };
+    const token = await this.auth.getFreshAccessToken(session);
+    const res = await feishuRequest(`${this.cfg.openBase}/open-apis/task/v2/${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}` },
+      query: { user_id_type: 'open_id', ...query },
+      body,
+    });
+    return { ...res?.data, mock: false };
+  }
+
   async comments(session, { guid, pageToken = '' }) {
     if (this.isMock()) return { items: [], nextPageToken: '', mock: true };
     const data = await this.commentRequest(session, 'GET', '', {
@@ -454,6 +470,9 @@ function normalizeTask(t, offsetMinutes) {
     tasklists: (t.tasklists ?? []).map((x) => x?.tasklist_guid).filter(Boolean),
     members: (t.members ?? []).filter(member => member?.id).map(member => ({
       id: member.id, name: member.name ?? '', type: member.type ?? 'user', role: member.role ?? '',
+    })),
+    dependencies: (t.dependencies ?? []).filter(dependency => dependency?.task_guid).map(dependency => ({
+      taskId: dependency.task_guid, type: dependency.type ?? '',
     })),
     reminders: (t.reminders ?? []).filter(reminder => reminder?.id).map(reminder => ({
       id: reminder.id, minutes: reminder.relative_fire_minute ?? 0,

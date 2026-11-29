@@ -95,20 +95,20 @@ export class DocsService {
   }
 
   /** 统一带 user_access_token 调飞书 */
-  async uploadPart(session, uploadId, seq, bytes) {
+  async uploadPart(session, uploadId, seq, bytes, resource = 'files') {
     const token = await this.auth.getFreshAccessToken(session);
     const form = new FormData();
     form.set('upload_id', uploadId);
     form.set('seq', String(seq));
     form.set('size', String(bytes.length));
     form.set('file', new Blob([bytes]), 'part');
-    const response = await fetch(`${this.cfg.openBase}/open-apis/drive/v1/files/upload_part`, {
-      method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form,
+    await feishuRequest(`${this.cfg.openBase}/open-apis/drive/v1/${resource}/upload_part`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+      bodyType: 'multipart',
+      timeoutMs: 120_000,
     });
-    const result = await response.json();
-    if (!response.ok || result.code !== 0) {
-      throw new FeishuError(result.msg || '上传分片失败', { httpStatus: response.status, code: result.code });
-    }
   }
 
   async authed(session, method, path, { query, body } = {}) {
@@ -199,6 +199,7 @@ export class DocsService {
         // 飞书只在「我的空间 / 共享空间」两个位置下发；这里按所有者推断
         location: ownerId && ownerId !== session?.openId ? '与我共享' : '我的空间',
         isShortcut: Boolean(f.shortcut_info),
+        ...(f.shortcut_info ? { shortcutToken: f.token ?? '' } : {}),
         url: f.url ?? '',
       };
     });
@@ -455,6 +456,14 @@ export class DocsService {
 
   /* ------------------------------ sheets 区域 ------------------------------ */
 
+  async sheetResource(session, method, token, { version = 'v3', suffix = '', query, body } = {}) {
+    if (this.isMock) return { mock: true };
+    const spreadsheet = token ? '/' + enc(token) : '';
+    const path = `/open-apis/sheets/${version}/spreadsheets${spreadsheet}${suffix}`;
+    const { data } = await this.authed(session, method, path, { query, body });
+    return { ...data, mock: false };
+  }
+
   /** GET /sheets/:token/sheets */
   async listSheets(session, token) {
     if (!token) throw new Error('缺少表格 token');
@@ -547,6 +556,22 @@ export class DocsService {
   }
 
   /* ------------------------------ 多维表格 ------------------------------ */
+
+  async bitableResource(session, method, token, { suffix = '', query, body } = {}) {
+    if (this.isMock) return { mock: true };
+    const app = token ? '/' + enc(token) : '';
+    const path = `/open-apis/bitable/v1/apps${app}${suffix}`;
+    const { data } = await this.authed(session, method, path, { query, body });
+    return { ...data, mock: false };
+  }
+
+  bitableBatchGet(session, token, tableId, recordIds) {
+    const suffix = `/tables/${enc(tableId)}/records/batch_get`;
+    return this.bitableResource(session, 'POST', token, {
+      suffix,
+      body: { record_ids: recordIds, user_id_type: 'open_id' },
+    });
+  }
 
   /** GET /bitable/:token/tables —— 多维表列表 */
   async bitableTables(session, token) {
@@ -732,6 +757,7 @@ export class DocsService {
       );
       for (const field of res?.data?.items ?? []) {
         items.push({
+          fieldId: field.field_id ?? '',
           name: field.field_name,
           type: field.type,
           dateFormat: field.property?.date_formatter ?? '',
@@ -759,7 +785,7 @@ export class DocsService {
       const res = await this.authed(session, 'GET', '/open-apis/wiki/v2/spaces', {
         query: { page_size: 50, ...(pageToken ? { page_token: pageToken } : {}) },
       });
-      for (const s of res?.data?.spaces ?? []) {
+      for (const s of res?.data?.items ?? res?.data?.spaces ?? []) {
         items.push({ spaceId: s.space_id ?? '', name: s.name ?? '', description: s.description ?? '' });
       }
       pageToken = res?.data?.page_token ?? '';
@@ -768,8 +794,20 @@ export class DocsService {
     return { items, truncated: hasMore, fetchedAt: Date.now(), mock: false };
   }
 
+  async wikiResource(session, method, path, body, query) {
+    if (this.isMock) return { mock: true };
+    const { data } = await this.authed(session, method, `/open-apis/wiki/v2${path}`, { body, query });
+    return { ...data, mock: false };
+  }
+
+  async docxResource(session, method, path, body, query) {
+    if (this.isMock) return { mock: true };
+    const { data } = await this.authed(session, method, `/open-apis/docx/v1/documents${path}`, { body, query });
+    return { ...data, mock: false };
+  }
+
   /** GET /wiki/spaces/:spaceId/nodes */
-  async wikiNodes(session, spaceId, { pageToken = '' } = {}) {
+  async wikiNodes(session, spaceId, { pageToken = '', parentNodeToken = '' } = {}) {
     if (!spaceId) throw new Error('缺少 space_id');
     if (this.isMock) {
       return {
@@ -786,9 +824,13 @@ export class DocsService {
       'GET',
       `/open-apis/wiki/v2/spaces/${enc(spaceId)}/nodes`,
       // wiki v2 列表接口 page_size 上限 50，传 100 会 99992402
-      { query: { page_size: 50, ...(pageToken ? { page_token: pageToken } : {}) } },
+      { query: {
+        page_size: 50,
+        ...(pageToken ? { page_token: pageToken } : {}),
+        ...(parentNodeToken ? { parent_node_token: parentNodeToken } : {}),
+      } },
     );
-    const items = (res?.data?.nodes ?? []).map((n) => ({
+    const items = (res?.data?.items ?? res?.data?.nodes ?? []).map((n) => ({
       nodeToken: n.node_token ?? '',
       objToken: n.obj_token ?? '',
       objType: n.obj_type ?? '',
@@ -901,6 +943,64 @@ export class DocsService {
   commentPath(token, type) {
     if (!token || !['doc', 'docx'].includes(type)) throw new Error('请选择飞书文档');
     return `/open-apis/drive/v1/files/${enc(token)}/comments`;
+  }
+
+  async driveResource(session, method, path, { query, body } = {}) {
+    if (this.isMock) return { mock: true };
+    const { data } = await this.authed(session, method, `/open-apis/drive/v1${path}`, { query, body });
+    return { ...data, mock: false };
+  }
+
+  async uploadDriveFile(session, resource, { fileName, parentNode, parentType, bytes, mime, extra }) {
+    if (this.isMock) return { mock: true };
+    const token = await this.auth.getFreshAccessToken(session);
+    const form = new FormData();
+    form.set('file_name', fileName);
+    form.set('parent_type', parentType);
+    form.set('parent_node', parentNode);
+    form.set('size', String(bytes.length));
+    form.set('file', new Blob([bytes], { type: mime }), fileName);
+    if (extra !== undefined) form.set('extra', extra);
+    const { data } = await feishuRequest(this.cfg.openBase + '/open-apis/drive/v1/' + resource + '/upload_all', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: form,
+      bodyType: 'multipart',
+      timeoutMs: 120_000,
+    });
+    return { ...data, mock: false };
+  }
+
+  async driveFolderMetadata(session, token = '') {
+    const directory = token ? `folder/${enc(token)}` : 'root_folder';
+    if (this.isMock) {
+      return { metadata: { token: token || 'mock-root', name: token ? '测试文件夹' : '' }, mock: true };
+    }
+    const { data } = await this.authed(session, 'GET', `/open-apis/drive/explorer/v2/${directory}/meta`);
+    return { metadata: data ?? null, mock: false };
+  }
+
+  async driveFileMetadata(session, { requestDocs, withUrl }) {
+    if (this.isMock) return { metas: [], failedList: [], mock: true };
+    const { data } = await this.authed(session, 'POST', '/open-apis/drive/v1/metas/batch_query', {
+      query: { user_id_type: 'open_id' },
+      body: { request_docs: requestDocs, with_url: withUrl },
+    });
+    return { metas: data?.metas ?? [], failedList: data?.failed_list ?? [], mock: false };
+  }
+
+  async drivePublicPermissions(session, token, type) {
+    if (this.isMock) return { permissionPublic: null, mock: true };
+    const path = `/open-apis/drive/v2/permissions/${enc(token)}/public`;
+    const { data } = await this.authed(session, 'GET', path, { query: { type } });
+    return { token, type, permissionPublic: data?.permission_public ?? null, mock: false };
+  }
+
+  async driveFileStatistics(session, token, type) {
+    if (this.isMock) return { statistics: null, mock: true };
+    const path = `/open-apis/drive/v1/files/${enc(token)}/statistics`;
+    const { data } = await this.authed(session, 'GET', path, { query: { file_type: type } });
+    return { token, type, statistics: data?.statistics ?? null, mock: false };
   }
 
   async drivePermissions(session, token, docType = '') {

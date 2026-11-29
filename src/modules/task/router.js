@@ -4,6 +4,79 @@ import { requireSession } from '../../lib/session-guard.js';
 
 const log = createLogger('task:router');
 
+const memberPrefixes = { user: 'ou_', chat: 'oc_', app: 'cli_' };
+const enc = encodeURIComponent;
+
+function changeTasklistMembers(task, remove = false) {
+  return async (req, res, next) => {
+    const { members } = req.body ?? {};
+    if (!Array.isArray(members) || !members.length || members.length > 500 ||
+        !members.every(member => {
+          const type = member?.type;
+          const prefix = typeof type === 'string' && Object.hasOwn(memberPrefixes, type) ? memberPrefixes[type] : '';
+          return prefix && typeof member.id === 'string' && member.id.startsWith(prefix) &&
+            member.id.length > prefix.length && (remove || ['viewer', 'editor'].includes(member.role));
+        })) {
+      return res.status(400).json({ error: 'invalid_members', message: '请填写有效的清单成员和角色' });
+    }
+    const path = `tasklists/${enc(req.params.guid)}/${remove ? 'remove_members' : 'add_members'}`;
+    try {
+      res.json(await task.requestResource(req.session, 'POST', path, {
+        body: { members: members.map(({ id, type, role }) => remove ? { id, type } : { id, type, role }) },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+function changeTasklistField(task, remove = false) {
+  return async (req, res, next) => {
+    const path = `custom_fields/${enc(req.params.fieldGuid)}/${remove ? 'remove' : 'add'}`;
+    try {
+      res.json(await task.requestResource(req.session, 'POST', path, {
+        body: { resource_type: 'tasklist', resource_id: req.params.guid },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+function writeFieldOption(task, update = false) {
+  return async (req, res, next) => {
+    const { name, color_index, is_hidden, insert_before, insert_after } = req.body ?? {};
+    const validAnchor = id => id === undefined || (typeof id === 'string' && id.trim());
+    if (((!update || name !== undefined) && (typeof name !== 'string' || !name.trim())) ||
+        (color_index !== undefined && !Number.isInteger(color_index)) ||
+        (is_hidden !== undefined && typeof is_hidden !== 'boolean') ||
+        !validAnchor(insert_before) || !validAnchor(insert_after) ||
+        (insert_before !== undefined && insert_after !== undefined)) {
+      return res.status(400).json({ error: 'invalid_option', message: '请输入有效的选项名称、颜色、可见性和排序位置' });
+    }
+
+    const option = Object.fromEntries(Object.entries({
+      name: name?.trim(), color_index, is_hidden,
+      insert_before: insert_before?.trim(), insert_after: insert_after?.trim(),
+    }).filter(([, value]) => value !== undefined));
+    const fields = Object.keys(option);
+    if (!fields.length) {
+      return res.status(400).json({ error: 'invalid_option', message: '请填写至少一项要修改的内容' });
+    }
+    const path = `custom_fields/${enc(req.params.guid)}/options`;
+    try {
+      const result = update
+        ? await task.requestResource(req.session, 'PATCH', path + '/' + enc(req.params.optionGuid), {
+          body: { option, update_fields: fields },
+        })
+        : await task.requestResource(req.session, 'POST', path, { body: option });
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createTaskModule(task, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -154,6 +227,240 @@ export function createTaskModule(task, auth) {
     }
   });
 
+  const pageQuery = (req) => ({
+    page_size: 50,
+    ...(req.query.page_token ? { page_token: String(req.query.page_token) } : {}),
+  });
+
+  /** 清单详情。GET /task/tasklists/:guid */
+  router.get('/tasklists/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `tasklists/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 清单分组。GET /task/tasklists/:guid/sections?page_token= */
+  router.get('/tasklists/:guid/sections', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, 'sections', { resource_type: 'tasklist', resource_id: req.params.guid, ...pageQuery(req) }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 清单自定义字段。GET /task/tasklists/:guid/custom-fields?page_token= */
+  router.get('/tasklists/:guid/custom-fields', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, 'custom_fields', { resource_type: 'tasklist', resource_id: req.params.guid, ...pageQuery(req) }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 分组内任务。GET /task/sections/:guid/tasks?page_token= */
+  router.get('/sections/:guid/tasks', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `sections/${encodeURIComponent(req.params.guid)}/tasks`, pageQuery(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 任务所属清单。GET /task/:guid/tasklists */
+  router.get('/:guid/tasklists', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `tasks/${encodeURIComponent(req.params.guid)}/tasklists`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 任务附件列表。GET /task/:guid/attachments?page_token= */
+  router.get('/:guid/attachments', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, 'attachments', { resource_type: 'task', resource_id: req.params.guid, ...pageQuery(req) }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 清单改名。PATCH /task/tasklists/:guid { name } */
+  router.patch('/tasklists/:guid', authed, async (req, res, next) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name) return res.status(400).json({ error: 'invalid_name', message: '请输入清单名称' });
+    try {
+      const path = `tasklists/${encodeURIComponent(req.params.guid)}`;
+      res.json(await task.requestResource(req.session, 'PATCH', path, {
+        body: { tasklist: { name }, update_fields: ['name'] },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 新建清单分组。POST /task/tasklists/:guid/sections { name } */
+  router.post('/tasklists/:guid/sections', authed, async (req, res, next) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name) return res.status(400).json({ error: 'invalid_name', message: '请输入分组名称' });
+    try {
+      res.json(await task.requestResource(req.session, 'POST', 'sections', {
+        body: { name, resource_type: 'tasklist', resource_id: req.params.guid },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 分组详情。GET /task/sections/:guid */
+  router.get('/sections/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `sections/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 分组改名。PATCH /task/sections/:guid { name } */
+  router.patch('/sections/:guid', authed, async (req, res, next) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name) return res.status(400).json({ error: 'invalid_name', message: '请输入分组名称' });
+    try {
+      const path = `sections/${encodeURIComponent(req.params.guid)}`;
+      res.json(await task.requestResource(req.session, 'PATCH', path, {
+        body: { section: { name }, update_fields: ['name'] },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 添加前置或后置依赖。POST /task/:guid/dependencies { dependencies } */
+  router.post('/:guid/dependencies', authed, async (req, res, next) => {
+    const { dependencies } = req.body ?? {};
+    const guid = req.params.guid.toLowerCase();
+    if (!Array.isArray(dependencies) || !dependencies.length || !dependencies.every(dep =>
+      ['prev', 'next'].includes(dep?.type) && typeof dep.task_guid === 'string' &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(dep.task_guid) &&
+      dep.task_guid.toLowerCase() !== guid
+    ) || new Set(dependencies.map(dep => dep.task_guid.toLowerCase())).size !== dependencies.length) {
+      return res.status(400).json({ error: 'invalid_dependencies', message: '请提供不重复的前置或后置任务，且不能依赖自身' });
+    }
+    try {
+      const path = `tasks/${encodeURIComponent(req.params.guid)}/add_dependencies`;
+      res.json(await task.requestResource(req.session, 'POST', path, {
+        body: { dependencies: dependencies.map(({ type, task_guid }) => ({ type, task_guid })) },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 将任务加入清单或指定分组。POST /task/:guid/tasklists { tasklist_guid, section_guid? } */
+  router.post('/:guid/tasklists', authed, async (req, res, next) => {
+    const { tasklist_guid: tasklistGuid, section_guid: sectionGuid } = req.body ?? {};
+    if (typeof tasklistGuid !== 'string' || !tasklistGuid.trim() ||
+        (sectionGuid != null && (typeof sectionGuid !== 'string' || !sectionGuid.trim()))) {
+      return res.status(400).json({ error: 'invalid_tasklist', message: '请选择有效的任务清单和分组' });
+    }
+    try {
+      const path = `tasks/${encodeURIComponent(req.params.guid)}/add_tasklist`;
+      res.json(await task.requestResource(req.session, 'POST', path, {
+        body: {
+          tasklist_guid: tasklistGuid.trim(),
+          ...(sectionGuid ? { section_guid: sectionGuid.trim() } : {}),
+        },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 读取附件详情及飞书临时下载链接。GET /task/attachments/:guid */
+  router.get('/attachments/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `attachments/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 新建清单自定义字段。POST /task/tasklists/:guid/custom-fields { name, type, settings? } */
+  router.post('/tasklists/:guid/custom-fields', authed, async (req, res, next) => {
+    const { name, type, settings } = req.body ?? {};
+    if (typeof name !== 'string' || !name.trim() ||
+        !['number', 'datetime', 'member', 'single_select', 'multi_select', 'text'].includes(type) ||
+        (settings != null && (typeof settings !== 'object' || Array.isArray(settings)))) {
+      return res.status(400).json({ error: 'invalid_custom_field', message: '请输入字段名称、类型和有效设置' });
+    }
+    try {
+      res.json(await task.requestResource(req.session, 'POST', 'custom_fields', {
+        body: {
+          resource_type: 'tasklist',
+          resource_id: req.params.guid,
+          name: name.trim(),
+          type,
+          [`${type}_setting`]: settings ?? {},
+        },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 自定义字段详情。GET /task/custom-fields/:guid */
+  router.get('/custom-fields/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, `custom_fields/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 自定义字段改名。PATCH /task/custom-fields/:guid { name } */
+  router.patch('/custom-fields/:guid', authed, async (req, res, next) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name) return res.status(400).json({ error: 'invalid_name', message: '请输入字段名称' });
+    try {
+      const path = `custom_fields/${encodeURIComponent(req.params.guid)}`;
+      res.json(await task.requestResource(req.session, 'PATCH', path, {
+        body: { custom_field: { name }, update_fields: ['name'] },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 添加或更新清单成员。POST /task/tasklists/:guid/members */
+  router.post('/tasklists/:guid/members', authed, changeTasklistMembers(task));
+
+  /** 移除清单成员。POST /task/tasklists/:guid/members/remove */
+  router.post('/tasklists/:guid/members/remove', authed, changeTasklistMembers(task, true));
+
+  /** 从清单移出任务。DELETE /task/:guid/tasklists/:listGuid */
+  router.delete('/:guid/tasklists/:listGuid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.requestResource(req.session, 'POST', `tasks/${enc(req.params.guid)}/remove_tasklist`, {
+        body: { tasklist_guid: req.params.listGuid },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 将自定义字段加入清单。POST /task/tasklists/:guid/custom-fields/:fieldGuid */
+  router.post('/tasklists/:guid/custom-fields/:fieldGuid', authed, changeTasklistField(task));
+
+  /** 从清单移出自定义字段。DELETE /task/tasklists/:guid/custom-fields/:fieldGuid */
+  router.delete('/tasklists/:guid/custom-fields/:fieldGuid', authed, changeTasklistField(task, true));
+
+  /** 新增自定义字段选项。POST /task/custom-fields/:guid/options */
+  router.post('/custom-fields/:guid/options', authed, writeFieldOption(task));
+
+  /** 更新自定义字段选项。PATCH /task/custom-fields/:guid/options/:optionGuid */
+  router.patch('/custom-fields/:guid/options/:optionGuid', authed, writeFieldOption(task, true));
+
   /** 任务详情。GET /task/:guid —— 动态路径放静态路径之后 */
   router.get('/:guid', authed, async (req, res, next) => {
     try {
@@ -196,6 +503,29 @@ export function createTaskModule(task, auth) {
     router,
     routes: [
       'GET /task/my',
+      'GET /task/tasklists/:guid',
+      'GET /task/tasklists/:guid/sections',
+      'GET /task/tasklists/:guid/custom-fields',
+      'GET /task/sections/:guid/tasks',
+      'GET /task/:guid/tasklists',
+      'GET /task/:guid/attachments',
+      'PATCH /task/tasklists/:guid',
+      'POST /task/tasklists/:guid/sections',
+      'GET /task/sections/:guid',
+      'PATCH /task/sections/:guid',
+      'POST /task/:guid/dependencies',
+      'POST /task/:guid/tasklists',
+      'GET /task/attachments/:guid',
+      'POST /task/tasklists/:guid/custom-fields',
+      'GET /task/custom-fields/:guid',
+      'PATCH /task/custom-fields/:guid',
+      'POST /task/tasklists/:guid/members',
+      'POST /task/tasklists/:guid/members/remove',
+      'DELETE /task/:guid/tasklists/:listGuid',
+      'POST /task/tasklists/:guid/custom-fields/:fieldGuid',
+      'DELETE /task/tasklists/:guid/custom-fields/:fieldGuid',
+      'POST /task/custom-fields/:guid/options',
+      'PATCH /task/custom-fields/:guid/options/:optionGuid',
       'GET /task/tasklists',
       'POST /task/tasklists',
       'GET /task/by-list',

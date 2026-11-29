@@ -355,7 +355,7 @@ function extractMentions(m) {
  *  - 群详情 GET    /open-apis/im/v1/chats/:chat_id
  *  - 群公告 GET    /open-apis/im/v1/chats/:chat_id/announcement
  *  - 群成员 GET    /open-apis/im/v1/chats/:chat_id/members
- *  - 消息列表 GET  /open-apis/im/v1/messages?container_id_type=chat|p2p
+ *  - 消息列表 GET  /open-apis/im/v1/messages?container_id_type=chat
  *  - 发消息 POST   /open-apis/im/v1/messages?receive_id_type=...
  *  - 回复 POST     /open-apis/im/v1/messages/:message_id/reply
  *  - 已读 GET      /open-apis/im/v1/messages/:message_id/read_users
@@ -640,16 +640,14 @@ export class ImService {
       this.authed(session, 'GET', `/open-apis/im/v1/chats/${enc(chatId)}`, {
         query: { user_id_type: 'open_id' },
       }),
-      this.authed(session, 'GET', `/open-apis/im/v1/chats/${enc(chatId)}/announcement`).catch(
-        (err) => {
-          log.debug(`群公告读取失败 chat=${chatId}：${err?.message ?? err}`);
-          return null;
-        },
-      ),
+      this.readAnnouncement(session, chatId).catch((err) => {
+        log.debug(`群公告读取失败 chat=${chatId}：${err?.message ?? err}`);
+        return null;
+      }),
     ]);
 
     const c = infoRes?.data ?? {};
-    const ann = annRes?.data ?? {};
+    const ann = annRes ?? {};
     return {
       chatId: c.chat_id ?? chatId,
       name: (c.name ?? '').trim() || '（未命名群）',
@@ -782,6 +780,43 @@ export class ImService {
     return { chatId, ok: true, applied: body, fetchedAt: Date.now() };
   }
 
+  async chatShareLink(session, chatId, validityPeriod) {
+    if (this.isMock) {
+      return { chatId, shareLink: '', expiresAt: '', isPermanent: false, mock: true };
+    }
+    const path = `/open-apis/im/v1/chats/${enc(chatId)}/link`;
+    const res = await this.authed(session, 'POST', path, { body: { validity_period: validityPeriod } });
+    return {
+      chatId,
+      shareLink: res.data?.share_link ?? '',
+      expiresAt: res.data?.expire_time ?? '',
+      isPermanent: Boolean(res.data?.is_permanent),
+      mock: false,
+    };
+  }
+
+  async chatModeration(session, chatId, pageToken = '') {
+    if (this.isMock) {
+      return {
+        chatId, moderationSetting: mockChatSettings(chatId).settings.moderationSetting,
+        items: [], nextPageToken: '', truncated: false, mock: true,
+      };
+    }
+    const path = `/open-apis/im/v1/chats/${enc(chatId)}/moderation`;
+    const { data } = await this.authed(session, 'GET', path, {
+      query: { page_size: 50, ...(pageToken ? { page_token: pageToken } : {}) },
+    });
+    const nextPageToken = data?.page_token ?? '';
+    return {
+      chatId,
+      moderationSetting: data?.moderation_setting ?? '',
+      items: data?.items ?? [],
+      nextPageToken,
+      truncated: Boolean(data?.has_more && nextPageToken),
+      mock: false,
+    };
+  }
+
   /** 更新群发言权限。PUT /im/chats/:chatId/moderation {moderation_setting} */
   async updateModeration(session, chatId, setting) {
     if (!chatId) throw new Error('缺少 chat_id');
@@ -845,7 +880,7 @@ export class ImService {
     };
   }
 
-  /** POST /im/chats/:chatId/members —— 拉人进群（飞书 PUT /open-apis/im/v1/chats/:chat_id/members） */
+  /** POST /im/chats/:chatId/members —— 邀请成员进群 */
   async addChatMembers(session, chatId, idList) {
     if (!chatId) throw new Error('缺少 chat_id');
     const ids = (Array.isArray(idList) ? idList : []).filter((id) => typeof id === 'string' && id);
@@ -853,7 +888,8 @@ export class ImService {
     if (this.isMock) return { chatId, ok: true, added: ids, mock: true };
 
     const res = await this.authed(session, 'POST', `/open-apis/im/v1/chats/${enc(chatId)}/members`, {
-      body: { id_list: ids, member_id_type: 'open_id' },
+      query: { member_id_type: 'open_id' },
+      body: { id_list: ids },
     });
     if (res?.code && res.code !== 0) {
       throw new Error(res.msg || `添加成员失败（${res.code}）`);
@@ -861,25 +897,81 @@ export class ImService {
     return { chatId, ok: true, added: ids, fetchedAt: Date.now() };
   }
 
-  /** PUT /im/chats/:chatId/announcement —— 更新群公告（飞书 PUT /open-apis/im/v1/chats/:chat_id/announcement） */
-  async updateAnnouncement(session, chatId, content) {
-    if (!chatId) throw new Error('缺少 chat_id');
-    const text = typeof content === 'string' ? content : '';
-    if (this.isMock) return { chatId, ok: true, mock: true };
+  async readAnnouncement(session, chatId) {
+    const legacyPath = `/open-apis/im/v1/chats/${enc(chatId)}/announcement`;
+    try {
+      const { data } = await this.authed(session, 'GET', legacyPath);
+      return data ?? {};
+    } catch (err) {
+      if (err.code !== 232097) throw err;
+    }
 
-    const res = await this.authed(session, 'PUT', `/open-apis/im/v1/chats/${enc(chatId)}/announcement`, {
-      body: { content: text },
-    });
-    if (res?.code && res.code !== 0) {
-      throw new Error(res.msg || `更新群公告失败（${res.code}）`);
+    const path = `/open-apis/docx/v1/chats/${enc(chatId)}/announcement`;
+    const { data: metadata } = await this.authed(session, 'GET', path);
+    const lines = [];
+    let pageToken;
+    do {
+      const { data } = await this.authed(session, 'GET', path + '/blocks', {
+        query: { revision_id: metadata.revision_id, page_size: 100, page_token: pageToken },
+      });
+      for (const block of data?.items ?? []) {
+        const text = Object.values(block).find(value => Array.isArray(value?.elements));
+        if (text) lines.push(text.elements.map(el => el.text_run?.content ?? '').join(''));
+      }
+      pageToken = data?.has_more ? data.page_token : undefined;
+    } while (pageToken);
+    return {
+      revision: String(metadata.revision_id ?? ''),
+      owner_id: metadata.owner_id,
+      create_time: metadata.create_time_v2 ?? metadata.create_time,
+      update_time: metadata.update_time_v2 ?? metadata.update_time,
+      content: lines.join('\n'),
+    };
+  }
+
+  /** PUT /im/chats/:chatId/announcement —— 保存新版群公告的纯文本正文 */
+  async updateAnnouncement(session, chatId, text) {
+    if (this.isMock) return { chatId, ok: true, mock: true };
+    const path = `/open-apis/docx/v1/chats/${enc(chatId)}/announcement`;
+    const { data: metadata } = await this.authed(session, 'GET', path);
+    if (metadata?.announcement_type !== 'docx') {
+      return { chatId, ok: false, error: 'unsupported_announcement', message: '请在飞书客户端编辑旧版群公告' };
+    }
+    const query = { revision_id: metadata.revision_id };
+    const children = path + '/blocks/' + enc(chatId) + '/children';
+    const { data } = await this.authed(session, 'GET', children, { query: { ...query, page_size: 2 } });
+    const blocks = data?.items ?? [];
+    const [block] = blocks;
+    if (data?.has_more || blocks.length > 1 || (block && (
+      block.block_type !== 2 || block.children?.length || !block.block_id ||
+      !Array.isArray(block.text?.elements) ||
+      block.text.elements.some(element => !element.text_run ||
+        Object.values(element.text_run.text_element_style ?? {}).some(value => Array.isArray(value) ? value.length > 0 : Boolean(value)))
+    ))) {
+      return { chatId, ok: false, error: 'unsupported_announcement', message: '请在飞书客户端编辑含有多个段落或富文本的群公告' };
+    }
+    const elements = [{ text_run: { content: text } }];
+    if (block) {
+      const current = block.text.elements.map(element => element.text_run.content).join('');
+      if (current !== text) {
+        await this.authed(session, 'PATCH', path + '/blocks/batch_update', {
+          query,
+          body: { requests: [{ block_id: block.block_id, update_text_elements: { elements } }] },
+        });
+      }
+    } else if (text) {
+      await this.authed(session, 'POST', children, {
+        query,
+        body: { index: 0, children: [{ block_type: 2, text: { elements } }] },
+      });
     }
     return { chatId, ok: true, fetchedAt: Date.now() };
   }
 
   /**
    * GET /im/messages —— 会话历史。
-   *  - container_type=chat：群历史
-   *  - container_type=p2p：单聊历史，靠主动拉（飞书 im.message.receive_v1 只推给机器人）
+   *  - container_type=chat：按会话 ID 获取群聊或单聊历史
+   *  - container_type=p2p：单聊历史别名，chat_id 同样取会话 ID
    * 兼容旧签名 messages(session, chatId, pageToken)。
    */
   async messages(session, opts, legacyPageToken) {
@@ -892,7 +984,7 @@ export class ImService {
 
     const res = await this.authed(session, 'GET', '/open-apis/im/v1/messages', {
       query: {
-        container_id_type: container,
+        container_id_type: 'chat',
         container_id: chatId,
         page_size: 30,
         sort_type: 'ByCreateTimeDesc',
@@ -940,6 +1032,35 @@ export class ImService {
       truncated: Boolean(res?.data?.has_more) && Boolean(nextToken),
       fetchedAt: Date.now(),
       mock: false,
+    };
+  }
+
+  /** 批量读取飞书消息，保留原始类型及资源信息。 */
+  async batchMessages(session, messageIds) {
+    if (this.isMock) {
+      return { items: messageIds.map(mockMessageDetail), mock: true, fetchedAt: Date.now() };
+    }
+    const query = new URLSearchParams(messageIds.map(id => ['message_ids', id]));
+    const res = await this.authed(session, 'GET', `/open-apis/im/v1/messages/mget?${query}`);
+    return { ...res.data, items: res.data?.items ?? [], mock: false, fetchedAt: Date.now() };
+  }
+
+  /** 查询当前登录用户对指定消息的已读状态。 */
+  async readStatus(session, messageIds) {
+    if (this.isMock) {
+      return { items: [], invalidMessageIds: messageIds, mock: true, fetchedAt: Date.now() };
+    }
+    const res = await this.authed(session, 'POST', '/open-apis/im/v1/messages/read_status', {
+      body: { message_ids: messageIds },
+    });
+    return {
+      items: (res?.data?.items ?? []).map(item => ({
+        messageId: item.message_id,
+        isRead: item.is_read,
+      })),
+      invalidMessageIds: res?.data?.invalid_message_ids ?? [],
+      mock: false,
+      fetchedAt: Date.now(),
     };
   }
 
@@ -1134,7 +1255,7 @@ export class ImService {
     return {
       ok: Boolean(messageId),
       messageId,
-      chatId,
+      chatId: res?.data?.chat_id || (receiveIdType === 'chat_id' ? chatId : ''),
       msgType,
       mock: false,
       fetchedAt: Date.now(),

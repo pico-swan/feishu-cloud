@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-21T13:03:38.436Z",
-  "total": 149,
+  "generatedAt": "2026-11-29T11:54:56.329Z",
+  "total": 292,
   "modules": [
     {
       "id": "approval",
@@ -15,7 +15,7 @@
     {
       "id": "calendar",
       "label": "日历",
-      "count": 16
+      "count": 28
     },
     {
       "id": "contacts",
@@ -25,7 +25,7 @@
     {
       "id": "docs",
       "label": "云文档",
-      "count": 34
+      "count": 138
     },
     {
       "id": "events",
@@ -35,7 +35,7 @@
     {
       "id": "im",
       "label": "消息",
-      "count": 32
+      "count": 36
     },
     {
       "id": "meeting",
@@ -55,7 +55,7 @@
     {
       "id": "task",
       "label": "待办",
-      "count": 16
+      "count": 39
     }
   ],
   "capabilities": [
@@ -545,6 +545,263 @@
       "internal": false
     },
     {
+      "id": "GET /calendar/calendars/primary",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "查询主日历",
+      "description": "查询当前账号的主日历。GET /calendar/calendars/primary",
+      "method": "GET",
+      "path": "/calendar/calendars/primary",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "创建自定义日历",
+      "description": "创建自定义日历。POST /calendar/calendars { summary, description? }",
+      "method": "POST",
+      "path": "/calendar/calendars",
+      "params": [
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/search",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "搜索日历",
+      "description": "搜索日历。POST /calendar/calendars/search",
+      "method": "POST",
+      "path": "/calendar/calendars/search",
+      "params": [
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "query",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/events/search",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "搜索指定日历的日程",
+      "description": "搜索指定日历的日程。POST /calendar/calendars/:calendarId/events/search",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/events/search",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "query",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/calendars/:calendarId/events/instance-view",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "查询日历的日程实例视图",
+      "description": "查询日历的日程实例视图。GET /calendar/calendars/:calendarId/events/instance-view",
+      "method": "GET",
+      "path": "/calendar/calendars/:calendarId/events/instance-view",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "start_ms",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end_ms",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/events/subscription",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "订阅日程变更事件",
+      "description": "订阅日程变更事件。POST /calendar/calendars/:calendarId/events/subscription",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/events/subscription",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/events/unsubscription",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "取消订阅日程变更事件",
+      "description": "取消订阅日程变更事件。POST /calendar/calendars/:calendarId/events/unsubscription",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/events/unsubscription",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/calendars/:calendarId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "日历详情",
+      "description": "日历详情。GET /calendar/calendars/:calendarId",
+      "method": "GET",
+      "path": "/calendar/calendars/:calendarId",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /calendar/calendars/:calendarId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "编辑日历信息",
+      "description": "编辑日历信息。PATCH /calendar/calendars/:calendarId",
+      "method": "PATCH",
+      "path": "/calendar/calendars/:calendarId",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "summary",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "summary_alias",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "color",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /calendar/calendars/:calendarId/acls",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "读取日历访问权限",
+      "description": "读取日历访问权限。GET /calendar/calendars/:calendarId/acls?page_token=",
+      "method": "GET",
+      "path": "/calendar/calendars/:calendarId/acls",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/batch-get",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "批量获取日历详情",
+      "description": "批量获取日历详情。POST /calendar/calendars/batch-get { calendar_ids }",
+      "method": "POST",
+      "path": "/calendar/calendars/batch-get",
+      "params": [
+        {
+          "key": "calendar_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
       "id": "GET /calendar/events",
       "module": "calendar",
       "moduleLabel": "日历",
@@ -720,6 +977,39 @@
         }
       ],
       "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/events/:eventId/attendees/batch-remove",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "批量移除日程参与人",
+      "description": "批量移除日程参与人。POST /calendar/events/:eventId/attendees/batch-remove",
+      "method": "POST",
+      "path": "/calendar/events/:eventId/attendees/batch-remove",
+      "params": [
+        {
+          "key": "eventId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "calendar_id",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "attendee_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "notify",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
       "internal": false
     },
     {
@@ -1380,7 +1670,13 @@
       "description": "我的空间文件列表，按最近修改倒序。GET /docs/files",
       "method": "GET",
       "path": "/docs/files",
-      "params": [],
+      "params": [
+        {
+          "key": "folder_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
       "allowJsonBody": false,
       "internal": false
     },
@@ -1448,6 +1744,169 @@
       "params": [
         {
           "key": "fileToken",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/docx",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建新版云文档",
+      "description": "创建新版云文档。POST /docs/docx { title, folder_token? }",
+      "method": "POST",
+      "path": "/docs/docx",
+      "params": [
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/docx/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新版云文档详情",
+      "description": "新版云文档详情。GET /docs/docx/:token",
+      "method": "GET",
+      "path": "/docs/docx/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/docx/blocks/convert",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "转换 Markdown 或 HTML 为文档块",
+      "description": "转换 Markdown 或 HTML 为文档块。POST /docs/docx/blocks/convert",
+      "method": "POST",
+      "path": "/docs/docx/blocks/convert",
+      "params": [
+        {
+          "key": "content_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/:token/blocks/:blockId/descendants",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建云文档嵌套块",
+      "description": "插入带层级的文档块。POST /docs/:token/blocks/:blockId/descendants",
+      "method": "POST",
+      "path": "/docs/:token/blocks/:blockId/descendants",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "blockId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "children_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "descendants",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "index",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "document_revision_id",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "client_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/:token/blocks/batch-update",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量更新云文档块",
+      "description": "批量更新云文档块。PATCH /docs/:token/blocks/batch-update",
+      "method": "PATCH",
+      "path": "/docs/:token/blocks/batch-update",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "requests",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "document_revision_id",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/:token/blocks/:blockId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "云文档内容块详情",
+      "description": "云文档内容块详情。GET /docs/:token/blocks/:blockId",
+      "method": "GET",
+      "path": "/docs/:token/blocks/:blockId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "blockId",
           "where": "path",
           "kind": "text"
         }
@@ -1603,6 +2062,1245 @@
       "internal": false
     },
     {
+      "id": "GET /docs/sheets/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "电子表格详情",
+      "description": "电子表格详情。GET /docs/sheets/:token",
+      "method": "GET",
+      "path": "/docs/sheets/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "工作表详情",
+      "description": "工作表详情。GET /docs/sheets/:token/sheets/:sheetId",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/values/batch-read",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量读取单元格区域",
+      "description": "批量读取单元格区域。POST /docs/sheets/:token/values/batch-read",
+      "method": "POST",
+      "path": "/docs/sheets/:token/values/batch-read",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "ranges",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "valueRenderOption",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "dateTimeRenderOption",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/find",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查找单元格",
+      "description": "在指定区域查找内容。POST /docs/sheets/:token/sheets/:sheetId/find",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/find",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "find",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "find_condition",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/replace",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "替换工作表单元格内容",
+      "description": "替换工作表单元格内容。POST /docs/sheets/:token/sheets/:sheetId/replace",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/replace",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "find",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "replacement",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "find_condition",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/merge",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "合并工作表单元格",
+      "description": "合并工作表单元格。POST /docs/sheets/:token/sheets/:sheetId/merge",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/merge",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "merge_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/unmerge",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "取消合并工作表单元格",
+      "description": "取消合并工作表单元格。POST /docs/sheets/:token/sheets/:sheetId/unmerge",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/unmerge",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询工作表下拉选项",
+      "description": "查询工作表下拉选项。GET /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建工作表下拉选项",
+      "description": "创建工作表下拉选项。POST /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "values",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "multiple",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "colors",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新工作表下拉选项",
+      "description": "更新工作表下拉选项。PUT /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "method": "PUT",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "ranges",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "values",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "multiple",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "colors",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移除工作表下拉选项",
+      "description": "移除工作表下拉选项。DELETE /docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "method": "DELETE",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dropdowns",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/sheets/:token/sheets/:sheetId/style",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "设置单元格样式",
+      "description": "设置单元格样式。PUT /docs/sheets/:token/sheets/:sheetId/style",
+      "method": "PUT",
+      "path": "/docs/sheets/:token/sheets/:sheetId/style",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "style",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/sheets/:token/sheets/:sheetId/styles/batch-update",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量设置单元格样式",
+      "description": "批量设置单元格样式。PUT /docs/sheets/:token/sheets/:sheetId/styles/batch-update",
+      "method": "PUT",
+      "path": "/docs/sheets/:token/sheets/:sheetId/styles/batch-update",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "data",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/float-images",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询工作表浮动图片",
+      "description": "查询工作表浮动图片。GET /docs/sheets/:token/sheets/:sheetId/float-images",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/float-images",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/float-images",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建工作表浮动图片",
+      "description": "创建工作表浮动图片。POST /docs/sheets/:token/sheets/:sheetId/float-images",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/float-images",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "float_image_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "float_image_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "width",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "height",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "offset_x",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "offset_y",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "获取工作表浮动图片",
+      "description": "获取工作表浮动图片。GET /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "imageId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新工作表浮动图片",
+      "description": "更新工作表浮动图片。PATCH /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "imageId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "float_image_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "width",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "height",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "offset_x",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "offset_y",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除工作表浮动图片",
+      "description": "删除工作表浮动图片。DELETE /docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "method": "DELETE",
+      "path": "/docs/sheets/:token/sheets/:sheetId/float-images/:imageId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "imageId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/filter-views",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "筛选视图列表",
+      "description": "筛选视图列表。GET /docs/sheets/:token/sheets/:sheetId/filter-views",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/filter-views",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建筛选视图",
+      "description": "创建筛选视图。POST /docs/sheets/:token/sheets/:sheetId/filter-views",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "filter_view_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "电子表格改名",
+      "description": "电子表格改名。PATCH /docs/sheets/:token { title }",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token/sheets/:sheetId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "工作表改名",
+      "description": "工作表改名。PATCH /docs/sheets/:token/sheets/:sheetId { title }",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token/sheets/:sheetId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/dimensions/append",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "追加工作表行列",
+      "description": "追加工作表行列。POST /docs/sheets/:token/sheets/:sheetId/dimensions/append",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dimensions/append",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dimension",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "count",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/dimensions/insert",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "插入工作表行列",
+      "description": "插入工作表行列（起止位置从 1 开始，包含两端）。POST /docs/sheets/:token/sheets/:sheetId/dimensions/insert",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dimensions/insert",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dimension",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "inherit_style",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token/sheets/:sheetId/dimensions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "设置工作表行高列宽与可见性",
+      "description": "设置工作表行高列宽与可见性（起止位置从 1 开始，包含两端）。PATCH /docs/sheets/:token/sheets/:sheetId/dimensions",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dimensions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dimension",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "visible",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "size_px",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/dimensions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除工作表行列",
+      "description": "删除工作表行列（起止位置从 1 开始，包含两端）。DELETE /docs/sheets/:token/sheets/:sheetId/dimensions",
+      "method": "DELETE",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dimensions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dimension",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "start",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "end",
+          "where": "query",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/dimensions/move",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移动工作表行列",
+      "description": "移动工作表行列（位置从 1 开始，源范围包含两端）。POST /docs/sheets/:token/sheets/:sheetId/dimensions/move",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/dimensions/move",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dimension",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "start",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "end",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "destination",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token/sheets/:sheetId/freeze",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "设置工作表冻结行列",
+      "description": "设置工作表冻结行列（0 表示取消冻结）。PATCH /docs/sheets/:token/sheets/:sheetId/freeze",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token/sheets/:sheetId/freeze",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "rows",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "columns",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/values/batch-write",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量写入单元格",
+      "description": "批量写入单元格。POST /docs/sheets/:token/values/batch-write { valueRanges }",
+      "method": "POST",
+      "path": "/docs/sheets/:token/values/batch-write",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "valueRanges",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/values/append",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "追加表格数据",
+      "description": "在数据末尾插入新行。POST /docs/sheets/:token/values/append { range, values }",
+      "method": "POST",
+      "path": "/docs/sheets/:token/values/append",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "values",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "筛选视图详情",
+      "description": "筛选视图详情。GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新筛选视图",
+      "description": "更新筛选视图名称或范围。PATCH /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "method": "PATCH",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "filter_view_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建电子表格",
+      "description": "创建电子表格。POST /docs/sheets { title, folder_token? }",
+      "method": "POST",
+      "path": "/docs/sheets",
+      "params": [
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新增工作表",
+      "description": "新增工作表。POST /docs/sheets/:token/sheets { title, index? }",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "index",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/copy",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "复制工作表",
+      "description": "复制工作表。POST /docs/sheets/:token/sheets/:sheetId/copy { title? }",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/copy",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/filter",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询工作表筛选",
+      "description": "查询工作表筛选。GET /docs/sheets/:token/sheets/:sheetId/filter",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/filter",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建工作表筛选",
+      "description": "创建工作表筛选。POST /docs/sheets/:token/sheets/:sheetId/filter",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "range",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "col",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "condition",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/sheets/:token/sheets/:sheetId/filter",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新工作表筛选",
+      "description": "更新工作表筛选。PUT /docs/sheets/:token/sheets/:sheetId/filter",
+      "method": "PUT",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "col",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "condition",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
       "id": "GET /docs/sheets/:token/sheets",
       "module": "docs",
       "moduleLabel": "云文档",
@@ -1691,6 +3389,654 @@
           "key": "insertDataOption",
           "where": "body",
           "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格详情",
+      "description": "多维表格详情。GET /docs/bitable/:token",
+      "method": "GET",
+      "path": "/docs/bitable/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建多维表格",
+      "description": "创建多维表格。POST /docs/bitable",
+      "method": "POST",
+      "path": "/docs/bitable",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "time_zone",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/bitable/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "修改多维表格名称",
+      "description": "修改多维表格名称。PUT /docs/bitable/:token",
+      "method": "PUT",
+      "path": "/docs/bitable/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/copy",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "复制多维表格",
+      "description": "复制多维表格，可仅复制结构。POST /docs/bitable/:token/copy",
+      "method": "POST",
+      "path": "/docs/bitable/:token/copy",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "time_zone",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "without_content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/batch-create",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量创建多维表格数据表",
+      "description": "批量创建多维表格数据表。POST /docs/bitable/:token/tables/batch-create",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/batch-create",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tables",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/batch-delete",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量删除多维表格数据表",
+      "description": "批量删除多维表格数据表。POST /docs/bitable/:token/tables/batch-delete",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/batch-delete",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "table_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除多维表格视图",
+      "description": "删除多维表格视图。DELETE /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "method": "DELETE",
+      "path": "/docs/bitable/:token/tables/:tableId/views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除多维表格字段",
+      "description": "删除多维表格字段。DELETE /docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "method": "DELETE",
+      "path": "/docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fieldId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records/batch-delete",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量删除多维表格记录",
+      "description": "批量删除多维表格记录。POST /docs/bitable/:token/tables/:tableId/records/batch-delete",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records/batch-delete",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "record_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格视图详情",
+      "description": "多维表格视图详情。GET /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格记录详情",
+      "description": "多维表格记录详情。GET /docs/bitable/:token/tables/:tableId/records/:recordId",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/records/:recordId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "recordId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records/batch-get",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量获取多维表格记录",
+      "description": "批量获取多维表格记录。POST /docs/bitable/:token/tables/:tableId/records/batch-get",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records/batch-get",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "record_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records/batch-create",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量创建多维表格记录",
+      "description": "批量创建多维表格记录。POST /docs/bitable/:token/tables/:tableId/records/batch-create",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records/batch-create",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "records",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "client_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records/batch-update",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量更新多维表格记录",
+      "description": "批量更新多维表格记录。POST /docs/bitable/:token/tables/:tableId/records/batch-update",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records/batch-update",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "records",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "client_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新建多维表格数据表",
+      "description": "新建数据表。POST /docs/bitable/:token/tables { name }",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/bitable/:token/tables/:tableId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "多维表格数据表改名",
+      "description": "数据表改名。PATCH /docs/bitable/:token/tables/:tableId { name }",
+      "method": "PATCH",
+      "path": "/docs/bitable/:token/tables/:tableId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/fields",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新建多维表格字段",
+      "description": "新建字段。POST /docs/bitable/:token/tables/:tableId/fields { field_name, type, property? }",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/fields",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "field_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "property",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新多维表格字段",
+      "description": "更新字段。PUT /docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "method": "PUT",
+      "path": "/docs/bitable/:token/tables/:tableId/fields/:fieldId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fieldId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "field_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "property",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/views",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "新建多维表格视图",
+      "description": "新建视图。POST /docs/bitable/:token/tables/:tableId/views { view_name, view_type }",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/views",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "view_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "view_type",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新多维表格视图",
+      "description": "更新视图。PATCH /docs/bitable/:token/tables/:tableId/views/:viewId",
+      "method": "PATCH",
+      "path": "/docs/bitable/:token/tables/:tableId/views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "view_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "property",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/records/search",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "按条件查询多维表格记录",
+      "description": "按条件查询记录。POST /docs/bitable/:token/tables/:tableId/records/search",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/records/search",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "view_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "field_names",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "sort",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "filter",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "automatic_fields",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
         }
       ],
       "allowJsonBody": true,
@@ -1883,6 +4229,382 @@
       "internal": false
     },
     {
+      "id": "POST /docs/wiki/spaces",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建知识空间",
+      "description": "创建知识空间。POST /docs/wiki/spaces { name, description? }",
+      "method": "POST",
+      "path": "/docs/wiki/spaces",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/spaces/:spaceId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "知识空间详情",
+      "description": "知识空间详情。GET /docs/wiki/spaces/:spaceId",
+      "method": "GET",
+      "path": "/docs/wiki/spaces/:spaceId",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/wiki/spaces/:spaceId/settings",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新知识空间设置",
+      "description": "更新知识空间设置。PUT /docs/wiki/spaces/:spaceId/settings",
+      "method": "PUT",
+      "path": "/docs/wiki/spaces/:spaceId/settings",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "create_setting",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "security_setting",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "comment_setting",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/spaces/:spaceId/members",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询知识空间成员",
+      "description": "查询知识空间成员。GET /docs/wiki/spaces/:spaceId/members",
+      "method": "GET",
+      "path": "/docs/wiki/spaces/:spaceId/members",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/wiki/spaces/:spaceId/members",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "添加知识空间成员",
+      "description": "添加知识空间成员。POST /docs/wiki/spaces/:spaceId/members",
+      "method": "POST",
+      "path": "/docs/wiki/spaces/:spaceId/members",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "member_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "member_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "member_role",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "member_perm",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "need_notification",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/wiki/spaces/:spaceId/members/:memberId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移除知识空间成员",
+      "description": "移除知识空间成员。DELETE /docs/wiki/spaces/:spaceId/members/:memberId",
+      "method": "DELETE",
+      "path": "/docs/wiki/spaces/:spaceId/members/:memberId",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "memberId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "member_type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "member_role",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "member_perm",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/wiki/spaces/:spaceId/move-doc",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移动云盘文档至知识空间",
+      "description": "移动云盘文档至知识空间。POST /docs/wiki/spaces/:spaceId/move-doc",
+      "method": "POST",
+      "path": "/docs/wiki/spaces/:spaceId/move-doc",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "obj_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "obj_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_wiki_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "apply",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/wiki/tasks/:taskId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询知识库异步任务",
+      "description": "查询知识库异步任务。GET /docs/wiki/tasks/:taskId",
+      "method": "GET",
+      "path": "/docs/wiki/tasks/:taskId",
+      "params": [
+        {
+          "key": "taskId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "task_type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/wiki/spaces/:spaceId/nodes",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建知识库节点",
+      "description": "创建知识库节点。POST /docs/wiki/spaces/:spaceId/nodes",
+      "method": "POST",
+      "path": "/docs/wiki/spaces/:spaceId/nodes",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "obj_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_node_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/wiki/spaces/:spaceId/nodes/:nodeToken",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "知识库节点改名",
+      "description": "知识库节点改名。PATCH /docs/wiki/spaces/:spaceId/nodes/:nodeToken { title }",
+      "method": "PATCH",
+      "path": "/docs/wiki/spaces/:spaceId/nodes/:nodeToken",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "nodeToken",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/wiki/spaces/:spaceId/nodes/:nodeToken/copy",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "复制知识库节点",
+      "description": "复制知识库节点。POST /docs/wiki/spaces/:spaceId/nodes/:nodeToken/copy",
+      "method": "POST",
+      "path": "/docs/wiki/spaces/:spaceId/nodes/:nodeToken/copy",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "nodeToken",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "target_space_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "target_parent_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/wiki/spaces/:spaceId/nodes/:nodeToken/move",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移动知识库节点",
+      "description": "移动知识库节点。POST /docs/wiki/spaces/:spaceId/nodes/:nodeToken/move",
+      "method": "POST",
+      "path": "/docs/wiki/spaces/:spaceId/nodes/:nodeToken/move",
+      "params": [
+        {
+          "key": "spaceId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "nodeToken",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "target_space_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "target_parent_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
       "id": "GET /docs/wiki/spaces",
       "module": "docs",
       "moduleLabel": "云文档",
@@ -1912,6 +4634,11 @@
           "key": "page_token",
           "where": "query",
           "kind": "text"
+        },
+        {
+          "key": "parent_node_token",
+          "where": "query",
+          "kind": "text"
         }
       ],
       "allowJsonBody": false,
@@ -1929,6 +4656,631 @@
         {
           "key": "nodeToken",
           "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/folders",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建云盘文件夹",
+      "description": "创建云盘文件夹。POST /docs/drive/folders { name, folder_token? }",
+      "method": "POST",
+      "path": "/docs/drive/folders",
+      "params": [
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/copy",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "复制云盘文件",
+      "description": "复制云盘文件。POST /docs/drive/files/:token/copy",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/copy",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/move",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移动云盘文件或文件夹",
+      "description": "移动云盘文件或文件夹。POST /docs/drive/files/:token/move",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/move",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "folder_token",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/shortcuts",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建云盘快捷方式",
+      "description": "创建云盘快捷方式。POST /docs/drive/shortcuts { parent_token, refer_entity }",
+      "method": "POST",
+      "path": "/docs/drive/shortcuts",
+      "params": [
+        {
+          "key": "parent_token",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "refer_entity",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/tasks/:taskId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询云盘异步任务状态",
+      "description": "查询云盘异步任务状态。GET /docs/drive/tasks/:taskId",
+      "method": "GET",
+      "path": "/docs/drive/tasks/:taskId",
+      "params": [
+        {
+          "key": "taskId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/root-folder/meta",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "云盘根目录元数据",
+      "description": "获取云盘根目录元数据。GET /docs/drive/root-folder/meta",
+      "method": "GET",
+      "path": "/docs/drive/root-folder/meta",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/folders/:token/meta",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "文件夹元数据",
+      "description": "获取文件夹元数据。GET /docs/drive/folders/:token/meta",
+      "method": "GET",
+      "path": "/docs/drive/folders/:token/meta",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/metas/batch-query",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量查询文件元数据",
+      "description": "批量获取文件元数据。POST /docs/drive/metas/batch-query { request_docs, with_url? }",
+      "method": "POST",
+      "path": "/docs/drive/metas/batch-query",
+      "params": [
+        {
+          "key": "request_docs",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "with_url",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/public-permissions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "文档公开权限设置",
+      "description": "获取云文档公开权限设置。GET /docs/drive/files/:token/public-permissions?type=",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/public-permissions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/versions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建云文档版本",
+      "description": "创建云文档版本。POST /docs/drive/files/:token/versions { obj_type, name? }",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/versions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "obj_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/versions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "列出云文档版本",
+      "description": "列出云文档版本。GET /docs/drive/files/:token/versions",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/versions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "obj_type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/versions/:versionId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "云文档版本详情",
+      "description": "云文档版本详情。GET /docs/drive/files/:token/versions/:versionId",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/versions/:versionId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "versionId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "obj_type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/statistics",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "文件访问统计",
+      "description": "获取文件访问和点赞统计。GET /docs/drive/files/:token/statistics?type=",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/statistics",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/upload",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "整文件上传",
+      "description": "整文件上传，文件以 Base64 传入。POST /docs/drive/upload",
+      "method": "POST",
+      "path": "/docs/drive/upload",
+      "params": [
+        {
+          "key": "file_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_node",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "mime",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file_base64",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/upload-prepare",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "准备云盘分片上传",
+      "description": "准备云盘分片上传。POST /docs/drive/upload-prepare",
+      "method": "POST",
+      "path": "/docs/drive/upload-prepare",
+      "params": [
+        {
+          "key": "file_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_node",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "size",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/upload-finish",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "完成云盘分片上传",
+      "description": "完成云盘分片上传。POST /docs/drive/upload-finish",
+      "method": "POST",
+      "path": "/docs/drive/upload-finish",
+      "params": [
+        {
+          "key": "upload_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "block_num",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/media/upload",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "上传文档素材",
+      "description": "上传文档素材，文件以 Base64 传入。POST /docs/drive/media/upload",
+      "method": "POST",
+      "path": "/docs/drive/media/upload",
+      "params": [
+        {
+          "key": "file_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_node",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "mime",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "extra",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "file_base64",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/media/upload-prepare",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "准备素材分片上传",
+      "description": "准备素材分片上传。POST /docs/drive/media/upload-prepare",
+      "method": "POST",
+      "path": "/docs/drive/media/upload-prepare",
+      "params": [
+        {
+          "key": "file_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_node",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "parent_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "size",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "extra",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/media/upload-part",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "上传素材分片",
+      "description": "上传素材分片。POST /docs/drive/media/upload-part",
+      "method": "POST",
+      "path": "/docs/drive/media/upload-part",
+      "params": [
+        {
+          "key": "uploadId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "seq",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/media/upload-finish",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "完成素材分片上传",
+      "description": "完成素材分片上传。POST /docs/drive/media/upload-finish",
+      "method": "POST",
+      "path": "/docs/drive/media/upload-finish",
+      "params": [
+        {
+          "key": "upload_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "block_num",
+          "where": "body",
+          "kind": "number"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/media/temporary-urls",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量获取素材临时下载链接",
+      "description": "批量获取素材临时下载链接。POST /docs/drive/media/temporary-urls",
+      "method": "POST",
+      "path": "/docs/drive/media/temporary-urls",
+      "params": [
+        {
+          "key": "file_tokens",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "extra",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/upload-part",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "",
+      "description": "GET /docs/drive/upload-part",
+      "method": "GET",
+      "path": "/docs/drive/upload-part",
+      "params": [],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/upload-part",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "",
+      "description": "POST /docs/drive/upload-part",
+      "method": "POST",
+      "path": "/docs/drive/upload-part",
+      "params": [
+        {
+          "key": "uploadId",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "seq",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "content",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/drive/files/:token",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "",
+      "description": "DELETE /docs/drive/files/:token",
+      "method": "DELETE",
+      "path": "/docs/drive/files/:token",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
           "kind": "text"
         }
       ],
@@ -1956,6 +5308,77 @@
         }
       ],
       "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/drive/files/:token/view-records",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询文件访问记录",
+      "description": "查询文件访问记录。GET /docs/drive/files/:token/view-records",
+      "method": "GET",
+      "path": "/docs/drive/files/:token/view-records",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/drive/files/:token/comments/batch-query",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量查询文件评论",
+      "description": "批量查询文件评论。POST /docs/drive/files/:token/comments/batch-query",
+      "method": "POST",
+      "path": "/docs/drive/files/:token/comments/batch-query",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "comment_ids",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "need_reaction",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "need_relation",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
       "internal": false
     },
     {
@@ -2331,6 +5754,24 @@
       "internal": false
     },
     {
+      "id": "GET /docs/drive/download-files/:fileToken",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "",
+      "description": "GET /docs/drive/download-files/:fileToken",
+      "method": "GET",
+      "path": "/docs/drive/download-files/:fileToken",
+      "params": [
+        {
+          "key": "fileToken",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
       "id": "POST /events/webhook",
       "module": "events",
       "moduleLabel": "事件订阅",
@@ -2507,12 +5948,17 @@
           "kind": "text"
         },
         {
-          "key": "code",
+          "key": "elements",
           "where": "body",
           "kind": "text"
         },
         {
-          "key": "msg",
+          "key": "some",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "map",
           "where": "body",
           "kind": "text"
         }
@@ -2559,6 +6005,52 @@
         },
         {
           "key": "msg",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /im/chats/:chatId/moderation",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "群发言权限明细",
+      "description": "群发言权限明细。GET /im/chats/:chatId/moderation?page_token=",
+      "method": "GET",
+      "path": "/im/chats/:chatId/moderation",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/chats/:chatId/link",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "获取群分享链接",
+      "description": "生成群分享链接。POST /im/chats/:chatId/link { validity_period? }",
+      "method": "POST",
+      "path": "/im/chats/:chatId/link",
+      "params": [
+        {
+          "key": "chatId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "validity_period",
           "where": "body",
           "kind": "text"
         }
@@ -2633,6 +6125,42 @@
         }
       ],
       "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /im/messages/batch",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "批量获取消息详情",
+      "description": "批量获取消息详情。POST /im/messages/batch { message_ids }",
+      "method": "POST",
+      "path": "/im/messages/batch",
+      "params": [
+        {
+          "key": "message_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /im/messages/read-status",
+      "module": "im",
+      "moduleLabel": "消息",
+      "label": "查询我的消息已读状态",
+      "description": "批量查询当前用户的消息已读状态。POST /im/messages/read-status { message_ids }",
+      "method": "POST",
+      "path": "/im/messages/read-status",
+      "params": [
+        {
+          "key": "message_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
       "internal": false
     },
     {
@@ -3959,6 +7487,11 @@
           "kind": "text"
         },
         {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        },
+        {
           "key": "id",
           "where": "body",
           "kind": "text"
@@ -3980,6 +7513,570 @@
         },
         {
           "key": "minutes",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/tasklists/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "清单详情",
+      "description": "清单详情。GET /task/tasklists/:guid",
+      "method": "GET",
+      "path": "/task/tasklists/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/tasklists/:guid/sections",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "清单分组",
+      "description": "清单分组。GET /task/tasklists/:guid/sections?page_token=",
+      "method": "GET",
+      "path": "/task/tasklists/:guid/sections",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/tasklists/:guid/custom-fields",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "清单自定义字段",
+      "description": "清单自定义字段。GET /task/tasklists/:guid/custom-fields?page_token=",
+      "method": "GET",
+      "path": "/task/tasklists/:guid/custom-fields",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/sections/:guid/tasks",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "分组内任务",
+      "description": "分组内任务。GET /task/sections/:guid/tasks?page_token=",
+      "method": "GET",
+      "path": "/task/sections/:guid/tasks",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/:guid/tasklists",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务所属清单",
+      "description": "任务所属清单。GET /task/:guid/tasklists",
+      "method": "GET",
+      "path": "/task/:guid/tasklists",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /task/:guid/attachments",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务附件列表",
+      "description": "任务附件列表。GET /task/:guid/attachments?page_token=",
+      "method": "GET",
+      "path": "/task/:guid/attachments",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/tasklists/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "清单改名",
+      "description": "清单改名。PATCH /task/tasklists/:guid { name }",
+      "method": "PATCH",
+      "path": "/task/tasklists/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/:guid/sections",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新建清单分组",
+      "description": "新建清单分组。POST /task/tasklists/:guid/sections { name }",
+      "method": "POST",
+      "path": "/task/tasklists/:guid/sections",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/sections/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "分组详情",
+      "description": "分组详情。GET /task/sections/:guid",
+      "method": "GET",
+      "path": "/task/sections/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/sections/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "分组改名",
+      "description": "分组改名。PATCH /task/sections/:guid { name }",
+      "method": "PATCH",
+      "path": "/task/sections/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/dependencies",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "添加任务依赖",
+      "description": "添加前置或后置依赖。POST /task/:guid/dependencies { dependencies }",
+      "method": "POST",
+      "path": "/task/:guid/dependencies",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dependencies",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/tasklists",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "将任务加入清单或分组",
+      "description": "将任务加入清单或指定分组。POST /task/:guid/tasklists { tasklist_guid, section_guid? }",
+      "method": "POST",
+      "path": "/task/:guid/tasklists",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tasklist_guid",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "section_guid",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/attachments/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务附件详情",
+      "description": "读取附件详情及飞书临时下载链接。GET /task/attachments/:guid",
+      "method": "GET",
+      "path": "/task/attachments/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/:guid/custom-fields",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新建清单自定义字段",
+      "description": "新建清单自定义字段。POST /task/tasklists/:guid/custom-fields { name, type, settings? }",
+      "method": "POST",
+      "path": "/task/tasklists/:guid/custom-fields",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "settings",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/custom-fields/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务自定义字段详情",
+      "description": "自定义字段详情。GET /task/custom-fields/:guid",
+      "method": "GET",
+      "path": "/task/custom-fields/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/custom-fields/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "任务自定义字段改名",
+      "description": "自定义字段改名。PATCH /task/custom-fields/:guid { name }",
+      "method": "PATCH",
+      "path": "/task/custom-fields/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/:guid/members",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "添加或更新清单成员",
+      "description": "添加或更新清单成员。POST /task/tasklists/:guid/members",
+      "method": "POST",
+      "path": "/task/tasklists/:guid/members",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "members",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/:guid/members/remove",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "移除清单成员",
+      "description": "移除清单成员。POST /task/tasklists/:guid/members/remove",
+      "method": "POST",
+      "path": "/task/tasklists/:guid/members/remove",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "members",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/:guid/tasklists/:listGuid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "从清单移出任务",
+      "description": "从清单移出任务。DELETE /task/:guid/tasklists/:listGuid",
+      "method": "DELETE",
+      "path": "/task/:guid/tasklists/:listGuid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "listGuid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/:guid/custom-fields/:fieldGuid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "将自定义字段加入清单",
+      "description": "将自定义字段加入清单。POST /task/tasklists/:guid/custom-fields/:fieldGuid",
+      "method": "POST",
+      "path": "/task/tasklists/:guid/custom-fields/:fieldGuid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fieldGuid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/tasklists/:guid/custom-fields/:fieldGuid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "从清单移出自定义字段",
+      "description": "从清单移出自定义字段。DELETE /task/tasklists/:guid/custom-fields/:fieldGuid",
+      "method": "DELETE",
+      "path": "/task/tasklists/:guid/custom-fields/:fieldGuid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fieldGuid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/custom-fields/:guid/options",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "新增自定义字段选项",
+      "description": "新增自定义字段选项。POST /task/custom-fields/:guid/options",
+      "method": "POST",
+      "path": "/task/custom-fields/:guid/options",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "color_index",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "is_hidden",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insert_before",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insert_after",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/custom-fields/:guid/options/:optionGuid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "更新自定义字段选项",
+      "description": "更新自定义字段选项。PATCH /task/custom-fields/:guid/options/:optionGuid",
+      "method": "PATCH",
+      "path": "/task/custom-fields/:guid/options/:optionGuid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "optionGuid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "color_index",
+          "where": "body",
+          "kind": "number"
+        },
+        {
+          "key": "is_hidden",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insert_before",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insert_after",
           "where": "body",
           "kind": "text"
         }

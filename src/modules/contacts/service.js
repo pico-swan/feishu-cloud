@@ -225,12 +225,15 @@ export class ContactsService {
     if (this.isMock) {
       return { user: mockDetail(openId), fetchedAt: Date.now(), mock: true };
     }
-    // 必须走应用身份：user token 查详情只回 avatar/description/en_name/is_agent/
-    // mobile_visible/name/open_id/union_id 八个字段，job_title、department_ids、status
-    // 全部缺失（实测），名片会变成一张只有名字的空卡。
-    const res = await this.asApp('GET', `/open-apis/contact/v3/users/${enc(openId)}`, {
-      query: { user_id_type: 'open_id', department_id_type: 'open_department_id' },
-    });
+    const path = `/open-apis/contact/v3/users/${enc(openId)}`;
+    const options = { query: { user_id_type: 'open_id', department_id_type: 'open_department_id' } };
+    let res;
+    try {
+      res = await this.asApp('GET', path, options);
+    } catch (err) {
+      if (err.code !== 41050) throw err;
+      res = await this.authed(session, 'GET', path, options);
+    }
     return { user: normalizeDetail(res?.data?.user ?? {}), fetchedAt: Date.now(), mock: false };
   }
 
@@ -295,6 +298,7 @@ export class ContactsService {
     }
 
     const { items, truncated } = await listDepartments({
+      authed: (method, path, opts) => this.authed(session, method, path, opts),
       asApp: (method, path, opts) => this.asApp(method, path, opts),
       parentId,
       fetchChild,
@@ -390,10 +394,10 @@ export class ContactsService {
     const res = await this.asApp('GET', '/open-apis/contact/v3/group/simplelist', {
       query: { page_size: 50, group_id_type: 'open_group_id' },
     });
-    const items = (res?.data?.group_list ?? res?.data?.items ?? []).map((g) => ({
-      groupId: g.open_group_id ?? g.group_id ?? '',
+    const items = (res?.data?.grouplist ?? res?.data?.group_list ?? res?.data?.items ?? []).map((g) => ({
+      groupId: g.open_group_id ?? g.group_id ?? g.id ?? '',
       name: g.name ?? '',
-      memberCount: Number(g.member_count ?? 0) || 0,
+      memberCount: Number(g.member_count ?? g.member_user_count ?? 0) || 0,
     }));
     return { items, truncated: Boolean(res?.data?.has_more), fetchedAt: Date.now(), mock: false };
   }
@@ -422,7 +426,7 @@ export class ContactsService {
         },
       },
     );
-    const items = (res?.data?.items ?? res?.data?.member_list ?? []).map((m) => ({
+    const items = (res?.data?.memberlist ?? res?.data?.items ?? res?.data?.member_list ?? []).map((m) => ({
       openId: m.open_id ?? m.member_id ?? '',
       name: m.name ?? '',
     }));
