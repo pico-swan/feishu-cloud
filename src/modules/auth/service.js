@@ -231,6 +231,9 @@ export class AuthService {
    * 提前 5 分钟刷新，并对同一 token 的并发刷新做去重。
    */
   async getFreshAccessToken(session) {
+    // 同一个请求里的后续调用可能仍拿着刷新前的会话快照。
+    // 飞书的 refresh token 会轮换，必须先读回该会话的最新凭据。
+    session = this.store.get(session.token) ?? session;
     if (session.accessExpiresAt - Date.now() > this.cfg.refreshAheadMs) {
       return session.accessToken;
     }
