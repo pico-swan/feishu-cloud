@@ -330,11 +330,14 @@ export function createCalendarModule(calendar, auth) {
   /** 忙闲查询。GET /calendar/freebusy?user_ids=a,b&start_ms=&end_ms= */
   router.get('/freebusy', authed, async (req, res, next) => {
     try {
+      const range = calendar.resolveRange({ startMs: ms(req, 'start_ms'), endMs: ms(req, 'end_ms') });
+      if (!validTimeRange(range.startMs, range.endMs)) {
+        return res.status(400).json({ error: 'invalid_freebusy_range', message: '请输入有效的忙闲查询时间范围' });
+      }
       res.json(
         await calendar.freebusy(req.session, {
           userIds: q(req, 'user_ids'),
-          startMs: ms(req, 'start_ms'),
-          endMs: ms(req, 'end_ms'),
+          ...range,
         }),
       );
     } catch (err) {

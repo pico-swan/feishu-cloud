@@ -276,8 +276,9 @@ export class ContactsService {
       return { items: [], unresolved, fetchedAt: Date.now(), mock: false };
     }
 
-    const detailRes = await this.authed(session, 'GET', '/open-apis/contact/v3/users/batch', {
-      query: { user_ids: uniqueIds, user_id_type: 'open_id', department_id_type: 'open_department_id' },
+    const idsQuery = new URLSearchParams(uniqueIds.map(id => ['user_ids', id]));
+    const detailRes = await this.authed(session, 'GET', `/open-apis/contact/v3/users/batch?${idsQuery}`, {
+      query: { user_id_type: 'open_id', department_id_type: 'open_department_id' },
     });
     const items = (detailRes?.data?.items ?? []).map(normalizeUser).filter((u) => u.id);
     return { items, unresolved, fetchedAt: Date.now(), mock: false };

@@ -190,6 +190,7 @@ export class DocsService {
       return {
         token: f.shortcut_info?.target_token || f.token || '',
         name: (f.name ?? '').trim() || '（无标题）',
+        description: typeof f.description === 'string' ? f.description : '',
         type,
         typeLabel: TYPE_LABELS[type] ?? type,
         modifiedMs: toMs(f.modified_time),
