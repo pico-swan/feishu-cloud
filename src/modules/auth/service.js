@@ -99,7 +99,7 @@ export class AuthService {
       return { status: DeviceStatus.EXPIRED, message: '会话不存在或已结束' };
     }
 
-    if (record.status === DeviceStatus.PENDING && Date.now() > record.expiresAt) {
+    if (record.status === DeviceStatus.PENDING && record.notice !== 'finishing' && Date.now() > record.expiresAt) {
       this.#finish(record, DeviceStatus.EXPIRED, '授权超时');
     }
 
@@ -137,6 +137,8 @@ export class AuthService {
 
       try {
         const tokens = await this.provider.pollDeviceToken(record.deviceCode);
+        if (record.finished) return;
+        record.notice = 'finishing';
         await this.#onAuthorized(record, tokens);
         return;
       } catch (err) {
@@ -193,6 +195,7 @@ export class AuthService {
     this.store.set(session.token, session);
     record.userSession = session;
     record.status = DeviceStatus.AUTHORIZED;
+    record.notice = null;
     record.finished = true;
     if (record.timer) clearTimeout(record.timer);
     record.timer = null;
@@ -204,6 +207,7 @@ export class AuthService {
   #finish(record, status, message) {
     record.status = status;
     record.error = message ?? null;
+    record.notice = null;
     record.finished = true;
     if (record.timer) clearTimeout(record.timer);
     record.timer = null;
