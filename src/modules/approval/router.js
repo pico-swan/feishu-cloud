@@ -190,8 +190,13 @@ export function createApprovalModule(approval, auth) {
 
   /** 抄送我的。GET /approval/cc-list?read_status=ALL */
   router.get('/cc-list', authed, async (req, res, next) => {
+    const status = req.query.read_status ?? 'ALL';
+    const readStatus = typeof status === 'string' ? status.trim().toUpperCase() : '';
+    if (!['ALL', 'READ', 'UNREAD'].includes(readStatus)) {
+      return res.status(400).json({ error: 'invalid_read_status', message: '抄送状态须为 ALL、READ 或 UNREAD' });
+    }
     try {
-      res.json(await approval.listCc(req.session, { readStatus: String(req.query.read_status ?? 'ALL') }));
+      res.json(await approval.listCc(req.session, { readStatus }));
     } catch (err) {
       next(err);
     }
