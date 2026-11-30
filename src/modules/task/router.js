@@ -143,6 +143,34 @@ function writeActivitySubscription(task, update = false) {
   };
 }
 
+function taskPageParams({ page_size, page_token }, maxPageSize) {
+  if ((page_token !== undefined && (typeof page_token !== 'string' || !page_token.trim())) ||
+      (page_size !== undefined && (typeof page_size !== 'string' || !/^[1-9][0-9]*$/.test(page_size) ||
+        Number(page_size) > maxPageSize))) return null;
+  return { page_size, page_token };
+}
+
+function searchTasks(task, resource) {
+  return async (req, res, next) => {
+    const { query, filter } = req.body ?? {};
+    const keyword = typeof query === 'string' ? query.trim() : '';
+    const validFilter = filter && typeof filter === 'object' && !Array.isArray(filter);
+    const pagination = taskPageParams(req.query, 30);
+    if (!pagination || (query !== undefined && typeof query !== 'string') ||
+        (filter !== undefined && !validFilter) ||
+        (!keyword && (!validFilter || !Object.keys(filter).length))) {
+      return res.status(400).json({ error: 'invalid_task_search', message: '请输入关键词或筛选条件，并检查分页参数' });
+    }
+    try {
+      res.json(await task.requestResource(req.session, 'POST', resource + '/search', {
+        body: { query: keyword || undefined, filter }, query: pagination,
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createTaskModule(task, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -296,6 +324,49 @@ export function createTaskModule(task, auth) {
   const pageQuery = (req) => ({
     page_size: 50,
     ...(req.query.page_token ? { page_token: String(req.query.page_token) } : {}),
+  });
+
+  /** 按关键词或条件搜索任务。POST /task/search */
+  router.post('/search', authed, searchTasks(task, 'tasks'));
+
+  /** 按关键词或条件搜索任务清单。POST /task/tasklists/search */
+  router.post('/tasklists/search', authed, searchTasks(task, 'tasklists'));
+
+  /** 读取我创建、负责、关注或分配的任务。GET /task/related */
+  router.get('/related', authed, async (req, res, next) => {
+    const { completed, task_updated_time } = req.query;
+    const pagination = taskPageParams(req.query, 100);
+    if (!pagination || (completed !== undefined && !['true', 'false'].includes(completed)) ||
+        (task_updated_time !== undefined && (typeof task_updated_time !== 'string' ||
+          !/^[0-9]+$/.test(task_updated_time)))) {
+      return res.status(400).json({ error: 'invalid_related_tasks', message: '请检查完成状态、更新时间与分页参数' });
+    }
+    try {
+      res.json(await task.readResource(req.session, 'task_v2/list_related_task', {
+        ...pagination, completed, task_updated_time,
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 设置父任务或转为独立任务。POST /task/:guid/ancestor */
+  router.post('/:guid/ancestor', authed, async (req, res, next) => {
+    const { guid } = req.params;
+    const { ancestor_guid, detach } = req.body ?? {};
+    const validParent = typeof ancestor_guid === 'string' && taskGuidPattern.test(ancestor_guid) &&
+      ancestor_guid.toLowerCase() !== guid.toLowerCase();
+    if (!taskGuidPattern.test(guid) ||
+        !(detach === true ? ancestor_guid === undefined : detach === undefined && validParent)) {
+      return res.status(400).json({ error: 'invalid_task_ancestor', message: '请指定另一个父任务，或设置 detach 为 true' });
+    }
+    try {
+      res.json(await task.requestResource(req.session, 'POST', `tasks/${enc(guid)}/set_ancestor_task`, {
+        body: detach ? {} : { ancestor_guid },
+      }));
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** 清单详情。GET /task/tasklists/:guid */
@@ -664,6 +735,10 @@ export function createTaskModule(task, auth) {
       'POST /task/:guid/dependencies/remove',
       'PATCH /task/sections/:guid/position',
       'DELETE /task/sections/:guid',
+      'POST /task/search',
+      'POST /task/tasklists/search',
+      'GET /task/related',
+      'POST /task/:guid/ancestor',
       'GET /task/my',
       'GET /task/tasklists/:guid',
       'GET /task/tasklists/:guid/sections',

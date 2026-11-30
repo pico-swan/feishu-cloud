@@ -46,6 +46,57 @@ function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function bitableFormRequest(docs, method, { fields = false, upgrade = false } = {}) {
+  return async (req, res, next) => {
+    const { token, tableId, formId, fieldId } = req.params;
+    let suffix = `/tables/${encodeURIComponent(tableId)}/forms/${encodeURIComponent(formId)}`;
+    if (fields) suffix += '/fields' + (fieldId ? '/' + encodeURIComponent(fieldId) : '');
+    if (upgrade) suffix += '/upgrade';
+
+    const input = req.body ?? {};
+    let body;
+    let query;
+    if (upgrade) {
+      const { form_name, display_mode } = input;
+      if (typeof form_name !== 'string' || !form_name.trim() ||
+          !['traditional', 'one_question_per_page'].includes(display_mode)) {
+        return res.status(400).json({ error: 'invalid_form_upgrade', message: '请填写收集表名称和有效的显示模式' });
+      }
+      body = { form_name: form_name.trim(), display_mode };
+    } else if (method === 'PATCH') {
+      const strings = fields ? ['pre_field_id', 'title', 'description'] : ['name', 'description'];
+      const booleans = fields ? ['required', 'visible'] : ['shared', 'submit_limit_once'];
+      const extra = fields ? 'rich_description' : 'shared_limit';
+      body = Object.fromEntries([...strings, ...booleans, extra]
+        .filter(key => input[key] !== undefined).map(key => [key, input[key]]));
+      if (!Object.keys(body).length ||
+          strings.some(key => body[key] !== undefined && typeof body[key] !== 'string') ||
+          booleans.some(key => body[key] !== undefined && typeof body[key] !== 'boolean') ||
+          (body.name !== undefined && !body.name.trim()) ||
+          (body.shared_limit !== undefined && !['off', 'tenant_editable', 'anyone_editable'].includes(body.shared_limit)) ||
+          (body.rich_description !== undefined && (!Array.isArray(body.rich_description) ||
+            !body.rich_description.every(segment => typeof segment?.text === 'string' &&
+              (segment.segment_type === 'text' || (segment.segment_type === 'url' &&
+                typeof segment.link === 'string' && /^https?:[/][/]/i.test(segment.link))))))) {
+        return res.status(400).json({ error: 'invalid_form_update', message: '请填写有效的表单或问题属性' });
+      }
+    } else if (fields) {
+      const { page_size, page_token } = req.query;
+      if ((page_size !== undefined && (typeof page_size !== 'string' ||
+          !/^[1-9][0-9]*$/.test(page_size) || Number(page_size) > 100)) ||
+          (page_token !== undefined && (typeof page_token !== 'string' || !page_token.trim()))) {
+        return res.status(400).json({ error: 'invalid_pagination', message: '请检查表单问题分页参数' });
+      }
+      query = { page_size, page_token };
+    }
+    try {
+      res.json(await docs.bitableResource(req.session, method, token, { suffix, query, body }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 function bitableFieldWrite(docs) {
   return async (req, res, next) => {
     const { field_name: name, type, property } = req.body ?? {};
@@ -1498,6 +1549,21 @@ export function createDocsModule(docs, auth) {
     }
   });
 
+  /** 读取多维表格表单。GET /docs/bitable/:token/tables/:tableId/forms/:formId */
+  router.get('/bitable/:token/tables/:tableId/forms/:formId', authed, bitableFormRequest(docs, 'GET'));
+
+  /** 更新多维表格表单。PATCH /docs/bitable/:token/tables/:tableId/forms/:formId */
+  router.patch('/bitable/:token/tables/:tableId/forms/:formId', authed, bitableFormRequest(docs, 'PATCH'));
+
+  /** 列出多维表格表单问题。GET /docs/bitable/:token/tables/:tableId/forms/:formId/fields */
+  router.get('/bitable/:token/tables/:tableId/forms/:formId/fields', authed, bitableFormRequest(docs, 'GET', { fields: true }));
+
+  /** 更新多维表格表单问题。PATCH /docs/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId */
+  router.patch('/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId', authed, bitableFormRequest(docs, 'PATCH', { fields: true }));
+
+  /** 升级旧版多维表格表单。POST /docs/bitable/:token/tables/:tableId/forms/:formId/upgrade */
+  router.post('/bitable/:token/tables/:tableId/forms/:formId/upgrade', authed, bitableFormRequest(docs, 'POST', { upgrade: true }));
+
   /** 更新视图。PATCH /docs/bitable/:token/tables/:tableId/views/:viewId */
   router.patch('/bitable/:token/tables/:tableId/views/:viewId', authed, async (req, res, next) => {
     const { view_name: name, property } = req.body ?? {};
@@ -2377,6 +2443,11 @@ export function createDocsModule(docs, auth) {
       'POST /docs/bitable/:token/tables/:tableId/fields',
       'PUT /docs/bitable/:token/tables/:tableId/fields/:fieldId',
       'POST /docs/bitable/:token/tables/:tableId/views',
+      'GET /docs/bitable/:token/tables/:tableId/forms/:formId',
+      'PATCH /docs/bitable/:token/tables/:tableId/forms/:formId',
+      'GET /docs/bitable/:token/tables/:tableId/forms/:formId/fields',
+      'PATCH /docs/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId',
+      'POST /docs/bitable/:token/tables/:tableId/forms/:formId/upgrade',
       'PATCH /docs/bitable/:token/tables/:tableId/views/:viewId',
       'POST /docs/bitable/:token/tables/:tableId/records/search',
       'GET /docs/bitable/:token/tables',

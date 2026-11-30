@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T03:20:31.586Z",
-  "total": 324,
+  "generatedAt": "2026-11-30T03:43:03.466Z",
+  "total": 333,
   "modules": [
     {
       "id": "approval",
@@ -25,7 +25,7 @@
     {
       "id": "docs",
       "label": "云文档",
-      "count": 154
+      "count": 159
     },
     {
       "id": "events",
@@ -55,7 +55,7 @@
     {
       "id": "task",
       "label": "待办",
-      "count": 50
+      "count": 54
     }
   ],
   "capabilities": [
@@ -4495,6 +4495,226 @@
       "internal": false
     },
     {
+      "id": "GET /docs/bitable/:token/tables/:tableId/forms/:formId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "读取多维表格表单",
+      "description": "读取多维表格表单。GET /docs/bitable/:token/tables/:tableId/forms/:formId",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/forms/:formId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "formId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/bitable/:token/tables/:tableId/forms/:formId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新多维表格表单",
+      "description": "更新多维表格表单。PATCH /docs/bitable/:token/tables/:tableId/forms/:formId",
+      "method": "PATCH",
+      "path": "/docs/bitable/:token/tables/:tableId/forms/:formId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "formId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "shared",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "shared_limit",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "submit_limit_once",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/bitable/:token/tables/:tableId/forms/:formId/fields",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "列出多维表格表单问题",
+      "description": "列出多维表格表单问题。GET /docs/bitable/:token/tables/:tableId/forms/:formId/fields",
+      "method": "GET",
+      "path": "/docs/bitable/:token/tables/:tableId/forms/:formId/fields",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "formId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PATCH /docs/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新多维表格表单问题",
+      "description": "更新多维表格表单问题。PATCH /docs/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId",
+      "method": "PATCH",
+      "path": "/docs/bitable/:token/tables/:tableId/forms/:formId/fields/:fieldId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "formId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "fieldId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "pre_field_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "title",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "required",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "visible",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "rich_description",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/bitable/:token/tables/:tableId/forms/:formId/upgrade",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "升级旧版多维表格表单",
+      "description": "升级旧版多维表格表单。POST /docs/bitable/:token/tables/:tableId/forms/:formId/upgrade",
+      "method": "POST",
+      "path": "/docs/bitable/:token/tables/:tableId/forms/:formId/upgrade",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "tableId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "formId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "form_name",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "display_mode",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
       "id": "PATCH /docs/bitable/:token/tables/:tableId/views/:viewId",
       "module": "docs",
       "moduleLabel": "云文档",
@@ -8061,6 +8281,133 @@
         },
         {
           "key": "minutes",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/search",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "搜索任务",
+      "description": "按关键词或条件搜索任务。POST /task/search",
+      "method": "POST",
+      "path": "/task/search",
+      "params": [
+        {
+          "key": "query",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "filter",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/tasklists/search",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "搜索任务清单",
+      "description": "按关键词或条件搜索任务清单。POST /task/tasklists/search",
+      "method": "POST",
+      "path": "/task/tasklists/search",
+      "params": [
+        {
+          "key": "query",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "filter",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /task/related",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "列取与我相关的任务",
+      "description": "读取我创建、负责、关注或分配的任务。GET /task/related",
+      "method": "GET",
+      "path": "/task/related",
+      "params": [
+        {
+          "key": "completed",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "task_updated_time",
+          "where": "query",
+          "kind": "text"
+        },
+        {
+          "key": "page_size",
+          "where": "query",
+          "kind": "number"
+        },
+        {
+          "key": "page_token",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/ancestor",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "设置或解除任务父级",
+      "description": "设置父任务或转为独立任务。POST /task/:guid/ancestor",
+      "method": "POST",
+      "path": "/task/:guid/ancestor",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "ancestor_guid",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "detach",
           "where": "body",
           "kind": "text"
         }
