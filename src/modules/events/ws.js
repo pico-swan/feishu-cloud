@@ -8,6 +8,12 @@ import { WebSocketServer } from 'ws';
  */
 export function attachEventsWs(server, { auth, events, log }) {
   const wss = new WebSocketServer({ noServer: true });
+  const unsubscribeSessionEnd = auth.onSessionEnded((token) => {
+    for (const ws of wss.clients) {
+      if (ws._sessionToken === token) ws.close(1008, 'Session ended');
+    }
+  });
+  wss.once('close', unsubscribeSessionEnd);
 
   server.on('upgrade', (req, socket, head) => {
     let url;
@@ -38,6 +44,7 @@ export function attachEventsWs(server, { auth, events, log }) {
 
     wss.handleUpgrade(req, socket, head, (ws) => {
       ws._eventTypes = types;
+      ws._sessionToken = token;
       ws._sessionOpenId = session.openId ?? '';
       wss.emit('connection', ws, req);
     });

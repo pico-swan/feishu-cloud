@@ -471,14 +471,15 @@ function normalizeTask(t, offsetMinutes) {
 
   const dueMs = Number(t.due?.timestamp) || 0;
   const dueAllDay = Boolean(t.due?.is_all_day);
+  const completedAtMs = toMs(t.completed_at);
   return {
     id: t.guid,
     title: (t.summary ?? '').trim() || '（无标题任务）',
     /** 0 表示没有截止时间 */
     dueMs,
     dueAllDay,
-    completed: Boolean(t.completed_at) || t.status === 'done',
-    completedAtMs: toMs(t.completed_at),
+    completed: completedAtMs > 0 || t.status === 'done',
+    completedAtMs,
     createdAtMs: toMs(t.created_at),
     /** 全天截止日期按飞书定义使用 UTC，带时间的截止日期使用租户时区。 */
     dayKey: dueMs ? dayKeyOf(dueMs, dueAllDay ? 0 : offsetMinutes) : '',

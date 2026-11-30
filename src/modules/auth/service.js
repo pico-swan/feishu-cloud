@@ -47,6 +47,7 @@ export class AuthService {
     this.deviceSessions = new Map();
     /** token -> Promise，用于并发刷新去重 */
     this.refreshing = new Map();
+    this.sessionEndListeners = new Set();
     /** 应用身份的 tenant_access_token 及其过期时间（进程级缓存） */
     this.tenantToken = '';
     this.tenantExpiresAt = 0;
@@ -71,7 +72,7 @@ export class AuthService {
       status: DeviceStatus.PENDING,
       notice: null,
       requestedScopes: [...this.cfg.scopes],
-      userSession: null,
+      sessionToken: null,
       error: null,
       finished: false,
       timer: null,
@@ -104,11 +105,13 @@ export class AuthService {
     }
 
     const base = { status: record.status, interval: record.interval, notice: record.notice };
-    if (record.status === DeviceStatus.AUTHORIZED && record.userSession) {
+    if (record.status === DeviceStatus.AUTHORIZED) {
+      const session = this.getSessionByToken(record.sessionToken);
+      if (!session) return { status: DeviceStatus.EXPIRED, message: '会话不存在或已结束' };
       return {
         ...base,
-        sessionToken: record.userSession.token,
-        user: publicUser(record.userSession),
+        sessionToken: session.token,
+        user: publicUser(session),
       };
     }
     if (record.error) return { ...base, message: record.error };
@@ -187,13 +190,12 @@ export class AuthService {
     // 同一用户重新登录时作废旧会话，避免 refresh_token 多份并存
     for (const [token, existing] of this.store.entries()) {
       if (existing.openId && existing.openId === session.openId) {
-        this.store.delete(token);
-        log.info(`作废旧会话 openId=${session.openId}`);
+        this.logout(token);
       }
     }
 
     this.store.set(session.token, session);
-    record.userSession = session;
+    record.sessionToken = session.token;
     record.status = DeviceStatus.AUTHORIZED;
     record.notice = null;
     record.finished = true;
@@ -220,7 +222,7 @@ export class AuthService {
     const session = this.store.get(token);
     if (!session) return null;
     if (Date.now() - session.createdAt > this.cfg.sessionTtlMs) {
-      this.store.delete(token);
+      this.logout(token);
       return null;
     }
     return session;
@@ -233,7 +235,8 @@ export class AuthService {
   async getFreshAccessToken(session) {
     // 同一个请求里的后续调用可能仍拿着刷新前的会话快照。
     // 飞书的 refresh token 会轮换，必须先读回该会话的最新凭据。
-    session = this.store.get(session.token) ?? session;
+    session = this.getSessionByToken(session.token);
+    if (!session) throw new FeishuError('会话已结束，请重新登录');
     if (session.accessExpiresAt - Date.now() > this.cfg.refreshAheadMs) {
       return session.accessToken;
     }
@@ -244,11 +247,12 @@ export class AuthService {
     const task = (async () => {
       if (!session.refreshToken) throw new FeishuError('缺少 refresh_token，需要重新登录');
       if (session.refreshExpiresAt && Date.now() > session.refreshExpiresAt) {
-        this.store.delete(session.token);
+        this.logout(session.token);
         throw new FeishuError('refresh_token 已过期，需要重新登录');
       }
       log.info(`刷新 user_access_token (openId=${session.openId})`);
       const tokens = await this.provider.refreshUserToken(session.refreshToken);
+      if (!this.getSessionByToken(session.token)) throw new FeishuError('会话已结束，请重新登录');
       const updated = {
         ...session,
         accessToken: tokens.accessToken,
@@ -353,10 +357,19 @@ export class AuthService {
     return { ...data, switch: SWITCH_UNAVAILABLE };
   }
 
+  onSessionEnded(listener) {
+    this.sessionEndListeners.add(listener);
+    return () => this.sessionEndListeners.delete(listener);
+  }
+
   logout(token) {
     const session = this.store.get(token);
     if (!session) return false;
     this.store.delete(token);
+    for (const [id, record] of this.deviceSessions) {
+      if (record.sessionToken === token) this.deviceSessions.delete(id);
+    }
+    for (const listener of this.sessionEndListeners) listener(token);
     log.info(`登出 openId=${session.openId}`);
     return true;
   }

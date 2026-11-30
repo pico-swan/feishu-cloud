@@ -283,7 +283,10 @@ export class DocsService {
     const response = await fetch(`${this.cfg.openBase}${path}`, {
       headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(timeout),
     });
-    if (!response.ok || response.headers.get('content-type')?.startsWith('application/json')) {
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const isFile = /^(?:attachment|inline)(?:\s*;|$)/i.test(disposition);
+    const isJson = response.headers.get('content-type')?.startsWith('application/json');
+    if (!response.ok || (isJson && !isFile)) {
       const info = await response.json().catch(() => ({}));
       throw new FeishuError(info.msg ?? '下载失败', { httpStatus: response.status, code: info.code });
     }
