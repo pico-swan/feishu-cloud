@@ -34,6 +34,27 @@ const MODULE_LABELS = {
  * 这里给出精确清单，让「全部功能」面板能生成和真实契约一致的表单。
  */
 const PARAM_OVERRIDES = {
+  'DELETE /calendar/calendars/:calendarId': [
+    { key: 'calendarId', where: 'path', kind: 'text' },
+  ],
+  'POST /calendar/calendars/:calendarId/acls': [
+    { key: 'calendarId', where: 'path', kind: 'text' },
+    { key: 'user_id', where: 'body', kind: 'text' },
+    { key: 'role', where: 'body', kind: 'text' },
+  ],
+  'DELETE /calendar/calendars/:calendarId/acls/:aclId': [
+    { key: 'calendarId', where: 'path', kind: 'text' },
+    { key: 'aclId', where: 'path', kind: 'text' },
+  ],
+  'POST /calendar/calendars/:calendarId/acls/subscription': [
+    { key: 'calendarId', where: 'path', kind: 'text' },
+  ],
+  'POST /calendar/calendars/:calendarId/acls/unsubscription': [
+    { key: 'calendarId', where: 'path', kind: 'text' },
+  ],
+  'DELETE /task/tasklists/:guid': [
+    { key: 'guid', where: 'path', kind: 'text' },
+  ],
   'POST /calendar/calendars/search': [
     { key: 'page_token', where: 'query', kind: 'text' },
     { key: 'query', where: 'body', kind: 'text' },
@@ -98,6 +119,104 @@ const PARAM_OVERRIDES = {
   'GET /docs/wiki/tasks/:taskId': [
     { key: 'taskId', where: 'path', kind: 'text' },
     { key: 'task_type', where: 'query', kind: 'text' },
+  ],
+  'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+    { key: 'condition_id', where: 'body', kind: 'text' },
+    { key: 'filter_type', where: 'body', kind: 'text' },
+    { key: 'compare_type', where: 'body', kind: 'text' },
+    { key: 'expected', where: 'body', kind: 'text' },
+  ],
+  'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+    { key: 'conditionId', where: 'path', kind: 'text' },
+  ],
+  'PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+    { key: 'conditionId', where: 'path', kind: 'text' },
+    { key: 'filter_type', where: 'body', kind: 'text' },
+    { key: 'compare_type', where: 'body', kind: 'text' },
+    { key: 'expected', where: 'body', kind: 'text' },
+  ],
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+    { key: 'conditionId', where: 'path', kind: 'text' },
+  ],
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+    { key: 'viewId', where: 'path', kind: 'text' },
+  ],
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheetId', where: 'path', kind: 'text' },
+  ],
+  'GET /docs/sheets/:token/conditional-formats': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheet_ids', where: 'query', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/conditional-formats/batch-create': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheet_condition_formats', where: 'body', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/conditional-formats/batch-update': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheet_condition_formats', where: 'body', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/conditional-formats/batch-delete': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'sheet_cf_ids', where: 'body', kind: 'text' },
+  ],
+  'GET /docs/sheets/:token/protected-ranges': [
+    { key: 'token', where: 'path', kind: 'text' },
+  ],
+  'GET /docs/sheets/:token/protected-ranges/details': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'protectIds', where: 'query', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/protected-ranges': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'addProtectedDimension', where: 'body', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/protected-ranges/batch-update': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'requests', where: 'body', kind: 'text' },
+  ],
+  'POST /docs/sheets/:token/protected-ranges/batch-delete': [
+    { key: 'token', where: 'path', kind: 'text' },
+    { key: 'protectIds', where: 'body', kind: 'text' },
+  ],
+  'POST /task/:guid/attachments': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'files', where: 'body', kind: 'text' },
+  ],
+  'DELETE /task/attachments/:guid': [
+    { key: 'guid', where: 'path', kind: 'text' },
+  ],
+  'POST /task/:guid/dependencies/remove': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'dependencies', where: 'body', kind: 'text' },
+  ],
+  'PATCH /task/sections/:guid/position': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'insert_before', where: 'body', kind: 'text' },
+    { key: 'insert_after', where: 'body', kind: 'text' },
+  ],
+  'DELETE /task/sections/:guid': [
+    { key: 'guid', where: 'path', kind: 'text' },
   ],
   'POST /docs/drive/upload': [
     { key: 'file_name', where: 'body', kind: 'text' },
@@ -863,6 +982,27 @@ const LABELS = {
   'DELETE /docs/wiki/spaces/:spaceId/members/:memberId': '移除知识空间成员',
   'POST /docs/wiki/spaces/:spaceId/move-doc': '移动云盘文档至知识空间',
   'GET /docs/wiki/tasks/:taskId': '查询知识库异步任务',
+  'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions': '查询筛选视图条件',
+  'POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions': '创建筛选视图条件',
+  'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': '获取筛选视图条件',
+  'PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': '更新筛选视图条件',
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId': '删除筛选视图条件',
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId': '删除工作表筛选视图',
+  'DELETE /docs/sheets/:token/sheets/:sheetId/filter': '删除工作表普通筛选',
+  'GET /docs/sheets/:token/conditional-formats': '批量查询条件格式',
+  'POST /docs/sheets/:token/conditional-formats/batch-create': '批量创建条件格式',
+  'POST /docs/sheets/:token/conditional-formats/batch-update': '批量更新条件格式',
+  'POST /docs/sheets/:token/conditional-formats/batch-delete': '批量删除条件格式',
+  'GET /docs/sheets/:token/protected-ranges': '列出工作簿保护范围',
+  'GET /docs/sheets/:token/protected-ranges/details': '批量查询保护范围详情',
+  'POST /docs/sheets/:token/protected-ranges': '添加保护范围',
+  'POST /docs/sheets/:token/protected-ranges/batch-update': '修改保护范围',
+  'POST /docs/sheets/:token/protected-ranges/batch-delete': '移除保护范围',
+  'POST /task/:guid/attachments': '上传任务附件',
+  'DELETE /task/attachments/:guid': '移除任务附件',
+  'POST /task/:guid/dependencies/remove': '移除任务依赖',
+  'PATCH /task/sections/:guid/position': '调整任务分组顺序',
+  'DELETE /task/sections/:guid': '删除任务分组',
   'GET /docs/sheets/:token/sheets/:sheetId': '工作表详情',
   'POST /docs/sheets/:token/values/batch-read': '批量读取单元格区域',
   'POST /docs/sheets/:token/sheets/:sheetId/find': '查找单元格',
@@ -927,6 +1067,12 @@ const LABELS = {
   'GET /calendar/calendars/:calendarId': '日历详情',
   'PATCH /calendar/calendars/:calendarId': '编辑日历信息',
   'GET /calendar/calendars/:calendarId/acls': '读取日历访问权限',
+  'DELETE /calendar/calendars/:calendarId': '删除共享日历',
+  'POST /calendar/calendars/:calendarId/acls': '添加日历成员',
+  'DELETE /calendar/calendars/:calendarId/acls/:aclId': '移除日历成员',
+  'POST /calendar/calendars/:calendarId/acls/subscription': '订阅日历成员变更事件',
+  'POST /calendar/calendars/:calendarId/acls/unsubscription': '取消订阅日历成员变更事件',
+  'DELETE /task/tasklists/:guid': '删除任务清单',
   'POST /calendar/calendars/batch-get': '批量获取日历详情',
   'GET /calendar/calendars': '日历列表',
   'GET /calendar/events': '日程列表',

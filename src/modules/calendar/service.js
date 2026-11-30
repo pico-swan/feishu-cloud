@@ -152,10 +152,10 @@ export class CalendarService {
     return { calendarId, startMs, endMs, events, mock: false };
   }
 
-  async setEventSubscription(session, calendarId, subscribe) {
+  async setSubscription(session, calendarId, resource, subscribe) {
     if (this.isMock) return { calendarId, subscribed: subscribe, mock: true };
     const suffix = subscribe ? 'subscription' : 'unsubscription';
-    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/events/${suffix}`;
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/${resource}/${suffix}`;
     await this.authedPost(session, path);
     return { calendarId, subscribed: subscribe, mock: false };
   }
@@ -191,6 +191,29 @@ export class CalendarService {
       pageToken,
     );
     return { items, nextPageToken, truncated, mock: false };
+  }
+
+  async deleteCalendar(session, calendarId) {
+    if (!this.isMock) {
+      await this.authedDelete(session, `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}`);
+    }
+    return { calendarId, mock: this.isMock };
+  }
+
+  async addCalendarAcl(session, calendarId, openId, role) {
+    const acl = { role, scope: { type: 'user', user_id: openId } };
+    if (this.isMock) return { acl: { acl_id: 'mock-acl', ...acl }, mock: true };
+    const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/acls`;
+    const { data } = await this.authedPost(session, path, acl, { user_id_type: 'open_id' });
+    return { acl: data?.acl ?? data, mock: false };
+  }
+
+  async deleteCalendarAcl(session, calendarId, aclId) {
+    if (!this.isMock) {
+      const path = `/open-apis/calendar/v4/calendars/${encodeURIComponent(calendarId)}/acls/${encodeURIComponent(aclId)}`;
+      await this.authedDelete(session, path);
+    }
+    return { calendarId, aclId, mock: this.isMock };
   }
 
   async batchCalendarDetails(session, calendarIds) {

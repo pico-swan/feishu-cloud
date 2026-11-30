@@ -44,6 +44,22 @@ export class TaskService {
     return { ...res?.data, mock: false };
   }
 
+  async uploadAttachments(session, guid, attachments) {
+    if (this.isMock()) return { items: [], mock: true };
+    const token = await this.auth.getFreshAccessToken(session);
+    const form = new FormData();
+    form.set('resource_type', 'task');
+    form.set('resource_id', guid);
+    for (const { name, bytes, mime } of attachments) {
+      form.append('file', new Blob([bytes], { type: mime ?? 'application/octet-stream' }), name);
+    }
+    const { data } = await feishuRequest(`${this.cfg.openBase}/open-apis/task/v2/attachments/upload`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` },
+      query: { user_id_type: 'open_id' }, body: form, bodyType: 'multipart', timeoutMs: 120_000,
+    });
+    return { items: data?.items ?? [], mock: false };
+  }
+
   async comments(session, { guid, pageToken = '' }) {
     if (this.isMock()) return { items: [], nextPageToken: '', mock: true };
     const data = await this.commentRequest(session, 'GET', '', {

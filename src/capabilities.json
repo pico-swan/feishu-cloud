@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T11:54:56.329Z",
-  "total": 292,
+  "generatedAt": "2026-11-30T02:50:59.666Z",
+  "total": 319,
   "modules": [
     {
       "id": "approval",
@@ -15,7 +15,7 @@
     {
       "id": "calendar",
       "label": "日历",
-      "count": 28
+      "count": 33
     },
     {
       "id": "contacts",
@@ -25,7 +25,7 @@
     {
       "id": "docs",
       "label": "云文档",
-      "count": 138
+      "count": 154
     },
     {
       "id": "events",
@@ -55,7 +55,7 @@
     {
       "id": "task",
       "label": "待办",
-      "count": 39
+      "count": 45
     }
   ],
   "capabilities": [
@@ -781,6 +781,111 @@
         }
       ],
       "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "DELETE /calendar/calendars/:calendarId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "删除共享日历",
+      "description": "删除共享日历。DELETE /calendar/calendars/:calendarId",
+      "method": "DELETE",
+      "path": "/calendar/calendars/:calendarId",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/acls",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "添加日历成员",
+      "description": "添加日历成员。POST /calendar/calendars/:calendarId/acls { user_id, role }",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/acls",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "user_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "role",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /calendar/calendars/:calendarId/acls/:aclId",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "移除日历成员",
+      "description": "移除日历成员。DELETE /calendar/calendars/:calendarId/acls/:aclId",
+      "method": "DELETE",
+      "path": "/calendar/calendars/:calendarId/acls/:aclId",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "aclId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/acls/subscription",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "订阅日历成员变更事件",
+      "description": "订阅日历成员变更事件。POST /calendar/calendars/:calendarId/acls/subscription",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/acls/subscription",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /calendar/calendars/:calendarId/acls/unsubscription",
+      "module": "calendar",
+      "moduleLabel": "日历",
+      "label": "取消订阅日历成员变更事件",
+      "description": "取消订阅日历成员变更事件。POST /calendar/calendars/:calendarId/acls/unsubscription",
+      "method": "POST",
+      "path": "/calendar/calendars/:calendarId/acls/unsubscription",
+      "params": [
+        {
+          "key": "calendarId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
       "internal": false
     },
     {
@@ -3011,6 +3116,208 @@
       "internal": false
     },
     {
+      "id": "GET /docs/sheets/:token/conditional-formats",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量查询条件格式",
+      "description": "批量查询条件格式。GET /docs/sheets/:token/conditional-formats",
+      "method": "GET",
+      "path": "/docs/sheets/:token/conditional-formats",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheet_ids",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/conditional-formats/batch-create",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量创建条件格式",
+      "description": "批量创建条件格式。POST /docs/sheets/:token/conditional-formats/batch-create",
+      "method": "POST",
+      "path": "/docs/sheets/:token/conditional-formats/batch-create",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheet_condition_formats",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/conditional-formats/batch-update",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量更新条件格式",
+      "description": "批量更新条件格式。POST /docs/sheets/:token/conditional-formats/batch-update",
+      "method": "POST",
+      "path": "/docs/sheets/:token/conditional-formats/batch-update",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheet_condition_formats",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/conditional-formats/batch-delete",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量删除条件格式",
+      "description": "批量删除条件格式。POST /docs/sheets/:token/conditional-formats/batch-delete",
+      "method": "POST",
+      "path": "/docs/sheets/:token/conditional-formats/batch-delete",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheet_cf_ids",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/protected-ranges",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "列出工作簿保护范围",
+      "description": "列出工作簿保护范围。GET /docs/sheets/:token/protected-ranges",
+      "method": "GET",
+      "path": "/docs/sheets/:token/protected-ranges",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/protected-ranges/details",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "批量查询保护范围详情",
+      "description": "批量查询保护范围详情。GET /docs/sheets/:token/protected-ranges/details",
+      "method": "GET",
+      "path": "/docs/sheets/:token/protected-ranges/details",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "protectIds",
+          "where": "query",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/protected-ranges",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "添加保护范围",
+      "description": "添加保护范围。POST /docs/sheets/:token/protected-ranges",
+      "method": "POST",
+      "path": "/docs/sheets/:token/protected-ranges",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "addProtectedDimension",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/protected-ranges/batch-update",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "修改保护范围",
+      "description": "修改保护范围。POST /docs/sheets/:token/protected-ranges/batch-update",
+      "method": "POST",
+      "path": "/docs/sheets/:token/protected-ranges/batch-update",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "requests",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/protected-ranges/batch-delete",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "移除保护范围",
+      "description": "移除保护范围。POST /docs/sheets/:token/protected-ranges/batch-delete",
+      "method": "POST",
+      "path": "/docs/sheets/:token/protected-ranges/batch-delete",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "protectIds",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
       "id": "POST /docs/sheets/:token/values/batch-write",
       "module": "docs",
       "moduleLabel": "云文档",
@@ -3213,6 +3520,247 @@
       "label": "查询工作表筛选",
       "description": "查询工作表筛选。GET /docs/sheets/:token/sheets/:sheetId/filter",
       "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "查询筛选视图条件",
+      "description": "查询筛选视图条件。GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "创建筛选视图条件",
+      "description": "创建筛选视图条件。POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "method": "POST",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "condition_id",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "filter_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "compare_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "expected",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "获取筛选视图条件",
+      "description": "获取筛选视图条件。GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "method": "GET",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "conditionId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "更新筛选视图条件",
+      "description": "更新筛选视图条件。PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "method": "PUT",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "conditionId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "filter_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "compare_type",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "expected",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除筛选视图条件",
+      "description": "删除筛选视图条件。DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "method": "DELETE",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "conditionId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除工作表筛选视图",
+      "description": "删除工作表筛选视图。DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "method": "DELETE",
+      "path": "/docs/sheets/:token/sheets/:sheetId/filter-views/:viewId",
+      "params": [
+        {
+          "key": "token",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "sheetId",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "viewId",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "DELETE /docs/sheets/:token/sheets/:sheetId/filter",
+      "module": "docs",
+      "moduleLabel": "云文档",
+      "label": "删除工作表普通筛选",
+      "description": "删除工作表普通筛选。DELETE /docs/sheets/:token/sheets/:sheetId/filter",
+      "method": "DELETE",
       "path": "/docs/sheets/:token/sheets/:sheetId/filter",
       "params": [
         {
@@ -7672,6 +8220,24 @@
       "internal": false
     },
     {
+      "id": "DELETE /task/tasklists/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "删除任务清单",
+      "description": "删除任务清单。DELETE /task/tasklists/:guid",
+      "method": "DELETE",
+      "path": "/task/tasklists/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
       "id": "POST /task/tasklists/:guid/sections",
       "module": "task",
       "moduleLabel": "待办",
@@ -8082,6 +8648,116 @@
         }
       ],
       "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/attachments",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "上传任务附件",
+      "description": "上传任务附件。POST /task/:guid/attachments",
+      "method": "POST",
+      "path": "/task/:guid/attachments",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "files",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/attachments/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "移除任务附件",
+      "description": "移除任务附件。DELETE /task/attachments/:guid",
+      "method": "DELETE",
+      "path": "/task/attachments/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
+      "internal": false
+    },
+    {
+      "id": "POST /task/:guid/dependencies/remove",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "移除任务依赖",
+      "description": "移除任务依赖。POST /task/:guid/dependencies/remove",
+      "method": "POST",
+      "path": "/task/:guid/dependencies/remove",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "dependencies",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "PATCH /task/sections/:guid/position",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "调整任务分组顺序",
+      "description": "调整任务分组顺序。PATCH /task/sections/:guid/position",
+      "method": "PATCH",
+      "path": "/task/sections/:guid/position",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        },
+        {
+          "key": "insert_before",
+          "where": "body",
+          "kind": "text"
+        },
+        {
+          "key": "insert_after",
+          "where": "body",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": true,
+      "internal": false
+    },
+    {
+      "id": "DELETE /task/sections/:guid",
+      "module": "task",
+      "moduleLabel": "待办",
+      "label": "删除任务分组",
+      "description": "删除任务分组。DELETE /task/sections/:guid",
+      "method": "DELETE",
+      "path": "/task/sections/:guid",
+      "params": [
+        {
+          "key": "guid",
+          "where": "path",
+          "kind": "text"
+        }
+      ],
+      "allowJsonBody": false,
       "internal": false
     },
     {

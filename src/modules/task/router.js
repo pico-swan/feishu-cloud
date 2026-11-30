@@ -77,6 +77,29 @@ function writeFieldOption(task, update = false) {
   };
 }
 
+const taskGuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+function writeTaskDependencies(task, action) {
+  return async (req, res, next) => {
+    const { dependencies } = req.body ?? {};
+    const guid = req.params.guid.toLowerCase();
+    if (!Array.isArray(dependencies) || !dependencies.length || !dependencies.every(dep =>
+      ['prev', 'next'].includes(dep?.type) && typeof dep.task_guid === 'string' &&
+      taskGuidPattern.test(dep.task_guid) && dep.task_guid.toLowerCase() !== guid
+    ) || new Set(dependencies.map(dep => dep.task_guid.toLowerCase())).size !== dependencies.length) {
+      return res.status(400).json({ error: 'invalid_dependencies', message: '请提供不重复的前置或后置任务，且不能依赖自身' });
+    }
+    try {
+      const path = `tasks/${encodeURIComponent(req.params.guid)}/${action}`;
+      res.json(await task.requestResource(req.session, 'POST', path, {
+        body: { dependencies: dependencies.map(({ type, task_guid }) => ({ type, task_guid })) },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createTaskModule(task, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -300,6 +323,15 @@ export function createTaskModule(task, auth) {
     }
   });
 
+  /** 删除任务清单。DELETE /task/tasklists/:guid */
+  router.delete('/tasklists/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.requestResource(req.session, 'DELETE', `tasklists/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
   /** 新建清单分组。POST /task/tasklists/:guid/sections { name } */
   router.post('/tasklists/:guid/sections', authed, async (req, res, next) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
@@ -337,25 +369,7 @@ export function createTaskModule(task, auth) {
   });
 
   /** 添加前置或后置依赖。POST /task/:guid/dependencies { dependencies } */
-  router.post('/:guid/dependencies', authed, async (req, res, next) => {
-    const { dependencies } = req.body ?? {};
-    const guid = req.params.guid.toLowerCase();
-    if (!Array.isArray(dependencies) || !dependencies.length || !dependencies.every(dep =>
-      ['prev', 'next'].includes(dep?.type) && typeof dep.task_guid === 'string' &&
-      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(dep.task_guid) &&
-      dep.task_guid.toLowerCase() !== guid
-    ) || new Set(dependencies.map(dep => dep.task_guid.toLowerCase())).size !== dependencies.length) {
-      return res.status(400).json({ error: 'invalid_dependencies', message: '请提供不重复的前置或后置任务，且不能依赖自身' });
-    }
-    try {
-      const path = `tasks/${encodeURIComponent(req.params.guid)}/add_dependencies`;
-      res.json(await task.requestResource(req.session, 'POST', path, {
-        body: { dependencies: dependencies.map(({ type, task_guid }) => ({ type, task_guid })) },
-      }));
-    } catch (err) {
-      next(err);
-    }
-  });
+  router.post('/:guid/dependencies', authed, writeTaskDependencies(task, 'add_dependencies'));
 
   /** 将任务加入清单或指定分组。POST /task/:guid/tasklists { tasklist_guid, section_guid? } */
   router.post('/:guid/tasklists', authed, async (req, res, next) => {
@@ -461,6 +475,69 @@ export function createTaskModule(task, auth) {
   /** 更新自定义字段选项。PATCH /task/custom-fields/:guid/options/:optionGuid */
   router.patch('/custom-fields/:guid/options/:optionGuid', authed, writeFieldOption(task, true));
 
+  /** 上传任务附件。POST /task/:guid/attachments */
+  router.post('/:guid/attachments', authed, async (req, res, next) => {
+    const { files } = req.body ?? {};
+    const maxBytes = 20 * 1024 * 1024;
+    if (!Array.isArray(files) || !files.length || files.length > 5 ||
+        !files.every(file => typeof file?.name === 'string' && file.name.trim() && !/[\\/\x00-\x1f]/.test(file.name) &&
+          typeof file.content === 'string' && file.content.length <= 4 * Math.ceil(maxBytes / 3) &&
+          file.content.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(file.content) &&
+          (file.mime === undefined || typeof file.mime === 'string'))) {
+      return res.status(400).json({ error: 'invalid_attachments', message: '请上传 1 到 5 个有效的 Base64 文件' });
+    }
+    const attachments = files.map(file => ({
+      name: file.name.trim(), bytes: Buffer.from(file.content, 'base64'), mime: file.mime,
+    }));
+    if (attachments.some(file => !file.bytes.length) || attachments.reduce((size, file) => size + file.bytes.length, 0) > maxBytes) {
+      return res.status(400).json({ error: 'invalid_attachment_size', message: '每个文件须有内容，总大小不得超过 20 MiB' });
+    }
+    try {
+      res.json(await task.uploadAttachments(req.session, req.params.guid, attachments));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 移除任务附件。DELETE /task/attachments/:guid */
+  router.delete('/attachments/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.requestResource(req.session, 'DELETE', `attachments/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 移除任务依赖。POST /task/:guid/dependencies/remove */
+  router.post('/:guid/dependencies/remove', authed, writeTaskDependencies(task, 'remove_dependencies'));
+
+  /** 调整任务分组顺序。PATCH /task/sections/:guid/position */
+  router.patch('/sections/:guid/position', authed, async (req, res, next) => {
+    const { insert_before, insert_after } = req.body ?? {};
+    const anchors = Object.entries({ insert_before, insert_after }).filter(([, value]) => value !== undefined);
+    if (anchors.length !== 1 || typeof anchors[0][1] !== 'string' || !taskGuidPattern.test(anchors[0][1]) ||
+        anchors[0][1].toLowerCase() === req.params.guid.toLowerCase()) {
+      return res.status(400).json({ error: 'invalid_section_position', message: '请选择另一个分组作为唯一的排序位置' });
+    }
+    try {
+      const path = `sections/${encodeURIComponent(req.params.guid)}`;
+      res.json(await task.requestResource(req.session, 'PATCH', path, {
+        body: { section: Object.fromEntries(anchors), update_fields: [anchors[0][0]] },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 删除任务分组。DELETE /task/sections/:guid */
+  router.delete('/sections/:guid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.requestResource(req.session, 'DELETE', `sections/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
   /** 任务详情。GET /task/:guid —— 动态路径放静态路径之后 */
   router.get('/:guid', authed, async (req, res, next) => {
     try {
@@ -502,6 +579,11 @@ export function createTaskModule(task, auth) {
     path: '/task',
     router,
     routes: [
+      'POST /task/:guid/attachments',
+      'DELETE /task/attachments/:guid',
+      'POST /task/:guid/dependencies/remove',
+      'PATCH /task/sections/:guid/position',
+      'DELETE /task/sections/:guid',
       'GET /task/my',
       'GET /task/tasklists/:guid',
       'GET /task/tasklists/:guid/sections',
@@ -510,6 +592,7 @@ export function createTaskModule(task, auth) {
       'GET /task/:guid/tasklists',
       'GET /task/:guid/attachments',
       'PATCH /task/tasklists/:guid',
+      'DELETE /task/tasklists/:guid',
       'POST /task/tasklists/:guid/sections',
       'GET /task/sections/:guid',
       'PATCH /task/sections/:guid',

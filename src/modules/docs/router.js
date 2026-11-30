@@ -455,6 +455,115 @@ function validWikiMember(memberType, role, permission) {
     (permission === undefined || (typeof permission === 'string' && Boolean(permission.trim())));
 }
 
+function sheetFilterCondition(docs, method) {
+  return async (req, res, next) => {
+    const { token, sheetId, viewId, conditionId } = req.params;
+    let body;
+    const column = method === 'POST' ? req.body?.condition_id : conditionId;
+    if ((method === 'POST' || conditionId !== undefined) &&
+        (typeof column !== 'string' || !/^[A-Za-z]+$/.test(column.trim()))) {
+      return res.status(400).json({ error: 'invalid_filter_column', message: '请输入有效的筛选列字母' });
+    }
+    if (method === 'POST' || method === 'PUT') {
+      const { filter_type, compare_type, expected } = req.body ?? {};
+      if ((method === 'POST' && filter_type === undefined) ||
+          (filter_type !== undefined && (typeof filter_type !== 'string' || !filter_type.trim())) ||
+          (compare_type !== undefined && typeof compare_type !== 'string') ||
+          (expected !== undefined && (!Array.isArray(expected) || !expected.every(item => typeof item === 'string'))) ||
+          [filter_type, compare_type, expected].every(item => item === undefined)) {
+        return res.status(400).json({ error: 'invalid_filter_condition', message: '请输入有效的筛选类型、比较方式或筛选参数' });
+      }
+      body = { filter_type, compare_type, expected };
+      if (method === 'POST') body.condition_id = column.trim().toUpperCase();
+    }
+    const path = `/sheets/${encodeURIComponent(sheetId)}/filter_views/${encodeURIComponent(viewId)}/conditions`;
+    const suffix = conditionId !== undefined ? path + '/' + column.trim().toUpperCase() :
+      method === 'GET' ? path + '/query' : path;
+    try {
+      res.json(await docs.sheetResource(req.session, method, token, { suffix, body }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+function validConditionalFormat(rule, sheetId, update) {
+  if (!isObject(rule) || (update && (typeof rule.cf_id !== 'string' || !rule.cf_id.trim())) ||
+      typeof rule.rule_type !== 'string' || !rule.rule_type.trim() ||
+      !Array.isArray(rule.ranges) || !rule.ranges.length ||
+      (rule.style !== undefined && !isObject(rule.style)) ||
+      (rule.attrs !== undefined && (!Array.isArray(rule.attrs) || !rule.attrs.every(isObject)))) return false;
+  return rule.ranges.every(range => typeof range === 'string' &&
+    (range === sheetId || (range.startsWith(sheetId + '!') && range.length > sheetId.length + 1)));
+}
+
+function sheetConditionalFormatBatch(docs, action) {
+  return async (req, res, next) => {
+    const deleting = action === 'batch_delete';
+    const key = deleting ? 'sheet_cf_ids' : 'sheet_condition_formats';
+    const entries = req.body?.[key];
+    if (!Array.isArray(entries) || !entries.length || entries.length > 10 ||
+        !entries.every(item => typeof item?.sheet_id === 'string' && item.sheet_id.trim() &&
+          (deleting ? typeof item.cf_id === 'string' && item.cf_id.trim() :
+            validConditionalFormat(item.condition_format, item.sheet_id, action === 'batch_update')))) {
+      return res.status(400).json({ error: 'invalid_conditional_formats', message: '请提供 1 到 10 条有效的工作表条件格式或规则 ID' });
+    }
+    try {
+      res.json(await docs.sheetResource(req.session, deleting ? 'DELETE' : 'POST', req.params.token, {
+        version: 'v2', suffix: '/condition_formats/' + action, body: { [key]: entries },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+const isSheetProtectionId = id => typeof id === 'string' && /^\d+$/.test(id);
+
+function isSheetProtectedDimension(dimension) {
+  return typeof dimension?.sheetId === 'string' && dimension.sheetId.trim() &&
+    isSheetDimension(dimension.majorDimension) && Number.isSafeInteger(dimension.startIndex) &&
+    Number.isSafeInteger(dimension.endIndex) && dimension.startIndex > 0 && dimension.endIndex >= dimension.startIndex;
+}
+
+function validSheetProtectionEditors(editors) {
+  return isObject(editors) && [editors.addEditors, editors.delEditors].every(list => list === undefined ||
+    (Array.isArray(list) && list.every(item => ['openId', 'userId', 'unionId'].includes(item?.memberType) &&
+      typeof item.memberId === 'string' && item.memberId.trim())));
+}
+
+function sheetProtectionWrite(docs, operation) {
+  return async (req, res, next) => {
+    const removing = operation === 'remove';
+    const updating = operation === 'update';
+    const key = removing ? 'protectIds' : updating ? 'requests' : 'addProtectedDimension';
+    const items = req.body?.[key];
+    const valid = item => {
+      if (removing) return isSheetProtectionId(item);
+      if (!isObject(item) || (item.lockInfo !== undefined && typeof item.lockInfo !== 'string')) return false;
+      if (updating) return isSheetProtectionId(item.protectId) &&
+        (item.dimension !== undefined || item.editors !== undefined || item.lockInfo !== undefined) &&
+        (item.dimension === undefined || isSheetProtectedDimension(item.dimension)) &&
+        (item.editors === undefined || validSheetProtectionEditors(item.editors));
+      return isSheetProtectedDimension(item.dimension) &&
+        (item.users === undefined || (Array.isArray(item.users) &&
+          item.users.every(id => typeof id === 'string' && /^ou_[a-zA-Z0-9]+$/.test(id))));
+    };
+    if (!Array.isArray(items) || !items.length || (removing && items.length > 10) || !items.every(valid)) {
+      return res.status(400).json({ error: 'invalid_sheet_protection', message: '请填写有效的保护范围、规则 ID 或可编辑成员' });
+    }
+    const suffix = removing ? '/protected_range_batch_del' : updating ? '/protected_range_batch_update' : '/protected_dimension';
+    const query = operation === 'create' ? { user_id_type: 'open_id' } : undefined;
+    try {
+      res.json(await docs.sheetResource(req.session, removing ? 'DELETE' : 'POST', req.params.token, {
+        version: 'v2', suffix, query, body: { [key]: items },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createDocsModule(docs, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -924,6 +1033,73 @@ export function createDocsModule(docs, auth) {
     }
   });
 
+  /** 批量查询条件格式。GET /docs/sheets/:token/conditional-formats */
+  router.get('/sheets/:token/conditional-formats', authed, async (req, res, next) => {
+    const input = req.query.sheet_ids;
+    const ids = typeof input === 'string' ? input.split(',').map(id => id.trim()) : [];
+    if (!ids.length || ids.length > 10 || ids.some(id => !id)) {
+      return res.status(400).json({ error: 'invalid_sheet_ids', message: '请填写 1 到 10 个工作表 ID，以英文逗号分隔' });
+    }
+    try {
+      res.json(await docs.sheetResource(req.session, 'GET', req.params.token, {
+        version: 'v2', suffix: '/condition_formats', query: { sheet_ids: [...new Set(ids)].join(',') },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量创建条件格式。POST /docs/sheets/:token/conditional-formats/batch-create */
+  router.post('/sheets/:token/conditional-formats/batch-create', authed, sheetConditionalFormatBatch(docs, 'batch_create'));
+
+  /** 批量更新条件格式。POST /docs/sheets/:token/conditional-formats/batch-update */
+  router.post('/sheets/:token/conditional-formats/batch-update', authed, sheetConditionalFormatBatch(docs, 'batch_update'));
+
+  /** 批量删除条件格式。POST /docs/sheets/:token/conditional-formats/batch-delete */
+  router.post('/sheets/:token/conditional-formats/batch-delete', authed, sheetConditionalFormatBatch(docs, 'batch_delete'));
+
+  /** 列出工作簿保护范围。GET /docs/sheets/:token/protected-ranges */
+  router.get('/sheets/:token/protected-ranges', authed, async (req, res, next) => {
+    try {
+      const data = await docs.sheetResource(req.session, 'GET', req.params.token, {
+        version: 'v2', suffix: '/metainfo', query: { extFields: 'protectedRange', user_id_type: 'open_id' },
+      });
+      const sheets = (data.sheets ?? []).map(sheet => ({
+        sheetId: sheet.sheetId, title: sheet.title, protectedRanges: sheet.protectedRange ?? sheet.protectedRanges ?? [],
+      }));
+      res.json({ sheets, mock: data.mock });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 批量查询保护范围详情。GET /docs/sheets/:token/protected-ranges/details */
+  router.get('/sheets/:token/protected-ranges/details', authed, async (req, res, next) => {
+    const input = req.query.protectIds;
+    const ids = typeof input === 'string' ? input.split(',').map(id => id.trim()) : [];
+    if (!ids.length || ids.length > 5 || !ids.every(isSheetProtectionId)) {
+      return res.status(400).json({ error: 'invalid_protection_ids', message: '请填写 1 到 5 个保护范围 ID，以英文逗号分隔' });
+    }
+    try {
+      res.json(await docs.sheetResource(req.session, 'GET', req.params.token, {
+        version: 'v2', suffix: '/protected_range_batch_get', query: {
+          protectIds: [...new Set(ids)].join(','), memberType: 'openId',
+        },
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 添加保护范围。POST /docs/sheets/:token/protected-ranges */
+  router.post('/sheets/:token/protected-ranges', authed, sheetProtectionWrite(docs, 'create'));
+
+  /** 修改保护范围。POST /docs/sheets/:token/protected-ranges/batch-update */
+  router.post('/sheets/:token/protected-ranges/batch-update', authed, sheetProtectionWrite(docs, 'update'));
+
+  /** 移除保护范围。POST /docs/sheets/:token/protected-ranges/batch-delete */
+  router.post('/sheets/:token/protected-ranges/batch-delete', authed, sheetProtectionWrite(docs, 'remove'));
+
   /** 批量写入单元格。POST /docs/sheets/:token/values/batch-write { valueRanges } */
   router.post('/sheets/:token/values/batch-write', authed, async (req, res, next) => {
     const valueRanges = req.body?.valueRanges;
@@ -1051,6 +1227,43 @@ export function createDocsModule(docs, auth) {
     try {
       const suffix = '/sheets/' + encodeURIComponent(req.params.sheetId) + '/filter';
       res.json(await docs.sheetResource(req.session, 'GET', req.params.token, { suffix }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 查询筛选视图条件。GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions */
+  router.get('/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions', authed, sheetFilterCondition(docs, 'GET'));
+
+  /** 创建筛选视图条件。POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions */
+  router.post('/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions', authed, sheetFilterCondition(docs, 'POST'));
+
+  /** 获取筛选视图条件。GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId */
+  router.get('/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId', authed, sheetFilterCondition(docs, 'GET'));
+
+  /** 更新筛选视图条件。PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId */
+  router.put('/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId', authed, sheetFilterCondition(docs, 'PUT'));
+
+  /** 删除筛选视图条件。DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId */
+  router.delete('/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId', authed, sheetFilterCondition(docs, 'DELETE'));
+
+  /** 删除工作表筛选视图。DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId */
+  router.delete('/sheets/:token/sheets/:sheetId/filter-views/:viewId', authed, async (req, res, next) => {
+    const { token, sheetId, viewId } = req.params;
+    const suffix = `/sheets/${encodeURIComponent(sheetId)}/filter_views/${encodeURIComponent(viewId)}`;
+    try {
+      res.json(await docs.sheetResource(req.session, 'DELETE', token, { suffix }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 删除工作表普通筛选。DELETE /docs/sheets/:token/sheets/:sheetId/filter */
+  router.delete('/sheets/:token/sheets/:sheetId/filter', authed, async (req, res, next) => {
+    const { token, sheetId } = req.params;
+    const suffix = `/sheets/${encodeURIComponent(sheetId)}/filter`;
+    try {
+      res.json(await docs.sheetResource(req.session, 'DELETE', token, { suffix }));
     } catch (err) {
       next(err);
     }
@@ -2096,6 +2309,15 @@ export function createDocsModule(docs, auth) {
       'DELETE /docs/sheets/:token/sheets/:sheetId/dimensions',
       'POST /docs/sheets/:token/sheets/:sheetId/dimensions/move',
       'PATCH /docs/sheets/:token/sheets/:sheetId/freeze',
+      'GET /docs/sheets/:token/conditional-formats',
+      'POST /docs/sheets/:token/conditional-formats/batch-create',
+      'POST /docs/sheets/:token/conditional-formats/batch-update',
+      'POST /docs/sheets/:token/conditional-formats/batch-delete',
+      'GET /docs/sheets/:token/protected-ranges',
+      'GET /docs/sheets/:token/protected-ranges/details',
+      'POST /docs/sheets/:token/protected-ranges',
+      'POST /docs/sheets/:token/protected-ranges/batch-update',
+      'POST /docs/sheets/:token/protected-ranges/batch-delete',
       'GET /docs/sheets/:token/sheets/:sheetId',
       'POST /docs/sheets/:token/values/batch-read',
       'POST /docs/sheets/:token/sheets/:sheetId/replace',
@@ -2124,6 +2346,13 @@ export function createDocsModule(docs, auth) {
       'POST /docs/sheets',
       'POST /docs/sheets/:token/sheets',
       'POST /docs/sheets/:token/sheets/:sheetId/copy',
+      'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions',
+      'POST /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions',
+      'GET /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId',
+      'PUT /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId',
+      'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId/conditions/:conditionId',
+      'DELETE /docs/sheets/:token/sheets/:sheetId/filter-views/:viewId',
+      'DELETE /docs/sheets/:token/sheets/:sheetId/filter',
       'GET /docs/sheets/:token/sheets/:sheetId/filter',
       'POST /docs/sheets/:token/sheets/:sheetId/filter',
       'PUT /docs/sheets/:token/sheets/:sheetId/filter',

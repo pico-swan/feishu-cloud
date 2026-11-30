@@ -10,10 +10,10 @@ function validTimeRange(startMs, endMs) {
     startMs > 0 && endMs <= 8.64e15 && Math.floor(endMs / 1000) > Math.floor(startMs / 1000);
 }
 
-function changeEventSubscription(calendar, subscribe) {
+function changeSubscription(calendar, resource, subscribe) {
   return async (req, res, next) => {
     try {
-      res.json(await calendar.setEventSubscription(req.session, req.params.calendarId, subscribe));
+      res.json(await calendar.setSubscription(req.session, req.params.calendarId, resource, subscribe));
     } catch (err) {
       next(err);
     }
@@ -113,10 +113,10 @@ export function createCalendarModule(calendar, auth) {
   });
 
   /** 订阅日程变更事件。POST /calendar/calendars/:calendarId/events/subscription */
-  router.post('/calendars/:calendarId/events/subscription', authed, changeEventSubscription(calendar, true));
+  router.post('/calendars/:calendarId/events/subscription', authed, changeSubscription(calendar, 'events', true));
 
   /** 取消订阅日程变更事件。POST /calendar/calendars/:calendarId/events/unsubscription */
-  router.post('/calendars/:calendarId/events/unsubscription', authed, changeEventSubscription(calendar, false));
+  router.post('/calendars/:calendarId/events/unsubscription', authed, changeSubscription(calendar, 'events', false));
 
   /** 日历详情。GET /calendar/calendars/:calendarId */
   router.get('/calendars/:calendarId', authed, async (req, res, next) => {
@@ -154,6 +154,44 @@ export function createCalendarModule(calendar, auth) {
       next(err);
     }
   });
+
+  /** 删除共享日历。DELETE /calendar/calendars/:calendarId */
+  router.delete('/calendars/:calendarId', authed, async (req, res, next) => {
+    try {
+      res.json(await calendar.deleteCalendar(req.session, req.params.calendarId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 添加日历成员。POST /calendar/calendars/:calendarId/acls { user_id, role } */
+  router.post('/calendars/:calendarId/acls', authed, async (req, res, next) => {
+    const { user_id: openId, role } = req.body ?? {};
+    if (typeof openId !== 'string' || !/^ou_[A-Za-z0-9]+$/.test(openId) ||
+        !['free_busy_reader', 'reader', 'writer', 'owner'].includes(role)) {
+      return res.status(400).json({ error: 'invalid_calendar_acl', message: '请输入成员 Open ID 和有效的日历权限' });
+    }
+    try {
+      res.json(await calendar.addCalendarAcl(req.session, req.params.calendarId, openId, role));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 移除日历成员。DELETE /calendar/calendars/:calendarId/acls/:aclId */
+  router.delete('/calendars/:calendarId/acls/:aclId', authed, async (req, res, next) => {
+    try {
+      res.json(await calendar.deleteCalendarAcl(req.session, req.params.calendarId, req.params.aclId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 订阅日历成员变更事件。POST /calendar/calendars/:calendarId/acls/subscription */
+  router.post('/calendars/:calendarId/acls/subscription', authed, changeSubscription(calendar, 'acls', true));
+
+  /** 取消订阅日历成员变更事件。POST /calendar/calendars/:calendarId/acls/unsubscription */
+  router.post('/calendars/:calendarId/acls/unsubscription', authed, changeSubscription(calendar, 'acls', false));
 
   /** 批量获取日历详情。POST /calendar/calendars/batch-get { calendar_ids } */
   router.post('/calendars/batch-get', authed, async (req, res, next) => {
@@ -388,6 +426,11 @@ export function createCalendarModule(calendar, auth) {
       'GET /calendar/calendars/:calendarId',
       'PATCH /calendar/calendars/:calendarId',
       'GET /calendar/calendars/:calendarId/acls',
+      'DELETE /calendar/calendars/:calendarId',
+      'POST /calendar/calendars/:calendarId/acls',
+      'DELETE /calendar/calendars/:calendarId/acls/:aclId',
+      'POST /calendar/calendars/:calendarId/acls/subscription',
+      'POST /calendar/calendars/:calendarId/acls/unsubscription',
       'POST /calendar/calendars/batch-get',
       'POST /calendar/calendars/search',
       'POST /calendar/calendars/:calendarId/events/search',
