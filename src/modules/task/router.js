@@ -100,6 +100,49 @@ function writeTaskDependencies(task, action) {
   };
 }
 
+const subscriptionEventKeys = new Set([100, 101, 103, 104, 109, 110, 111, 119, 121, 122, 129, 130, 131, 132]);
+
+function subscriptionPath({ guid, subscriptionGuid }) {
+  const path = `tasklists/${enc(guid)}/activity_subscriptions`;
+  return subscriptionGuid ? `${path}/${enc(subscriptionGuid)}` : path;
+}
+
+function writeActivitySubscription(task, update = false) {
+  return async (req, res, next) => {
+    const { name, subscribers, include_keys, disabled } = req.body ?? {};
+    if (((!update || name !== undefined) &&
+          (typeof name !== 'string' || !name.trim() || [...name.trim()].length > 50)) ||
+        ((!update || subscribers !== undefined) &&
+          (!Array.isArray(subscribers) || subscribers.length < 1 || subscribers.length > 50 ||
+            !subscribers.every(member => member?.type === 'chat' && typeof member.id === 'string' &&
+              /^oc_[a-zA-Z0-9]{1,97}$/.test(member.id)) ||
+            new Set(subscribers.map(member => member.id)).size !== subscribers.length)) ||
+        ((!update || include_keys !== undefined) &&
+          (!Array.isArray(include_keys) || include_keys.length > subscriptionEventKeys.size ||
+            !include_keys.every(key => subscriptionEventKeys.has(key)) ||
+            new Set(include_keys).size !== include_keys.length)) ||
+        (disabled !== undefined && typeof disabled !== 'boolean')) {
+      return res.status(400).json({
+        error: 'invalid_activity_subscription', message: '请填写有效的订阅名称、群组、事件类型和启停状态',
+      });
+    }
+    const subscription = Object.fromEntries(Object.entries({
+      name: name?.trim(), subscribers: subscribers?.map(({ id, type }) => ({ id, type })), include_keys, disabled,
+    }).filter(([, value]) => value !== undefined));
+    const fields = Object.keys(subscription);
+    if (!fields.length) {
+      return res.status(400).json({ error: 'invalid_activity_subscription', message: '请填写至少一项要修改的内容' });
+    }
+    try {
+      res.json(await task.requestResource(req.session, update ? 'PATCH' : 'POST', subscriptionPath(req.params), {
+        body: update ? { activity_subscription: subscription, update_fields: fields } : subscription,
+      }));
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 export function createTaskModule(task, auth) {
   const router = express.Router();
   const authed = requireSession(auth);
@@ -327,6 +370,43 @@ export function createTaskModule(task, auth) {
   router.delete('/tasklists/:guid', authed, async (req, res, next) => {
     try {
       res.json(await task.requestResource(req.session, 'DELETE', `tasklists/${encodeURIComponent(req.params.guid)}`));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 清单动态订阅列表。GET /task/tasklists/:guid/activity-subscriptions?limit= */
+  router.get('/tasklists/:guid/activity-subscriptions', authed, async (req, res, next) => {
+    const { limit } = req.query;
+    if (limit !== undefined && (typeof limit !== 'string' || !/^(?:[1-9]|[1-4][0-9]|50)$/.test(limit))) {
+      return res.status(400).json({ error: 'invalid_limit', message: '返回条数须为 1 至 50 的整数' });
+    }
+    try {
+      res.json(await task.readResource(req.session, subscriptionPath(req.params), { limit }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 清单动态订阅详情。GET /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid */
+  router.get('/tasklists/:guid/activity-subscriptions/:subscriptionGuid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.readResource(req.session, subscriptionPath(req.params)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** 创建清单动态订阅。POST /task/tasklists/:guid/activity-subscriptions */
+  router.post('/tasklists/:guid/activity-subscriptions', authed, writeActivitySubscription(task));
+
+  /** 更新清单动态订阅。PATCH /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid */
+  router.patch('/tasklists/:guid/activity-subscriptions/:subscriptionGuid', authed, writeActivitySubscription(task, true));
+
+  /** 删除清单动态订阅。DELETE /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid */
+  router.delete('/tasklists/:guid/activity-subscriptions/:subscriptionGuid', authed, async (req, res, next) => {
+    try {
+      res.json(await task.requestResource(req.session, 'DELETE', subscriptionPath(req.params)));
     } catch (err) {
       next(err);
     }
@@ -592,6 +672,11 @@ export function createTaskModule(task, auth) {
       'GET /task/:guid/tasklists',
       'GET /task/:guid/attachments',
       'PATCH /task/tasklists/:guid',
+      'GET /task/tasklists/:guid/activity-subscriptions',
+      'GET /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid',
+      'POST /task/tasklists/:guid/activity-subscriptions',
+      'PATCH /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid',
+      'DELETE /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid',
       'DELETE /task/tasklists/:guid',
       'POST /task/tasklists/:guid/sections',
       'GET /task/sections/:guid',

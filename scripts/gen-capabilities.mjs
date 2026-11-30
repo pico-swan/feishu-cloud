@@ -52,6 +52,33 @@ const PARAM_OVERRIDES = {
   'POST /calendar/calendars/:calendarId/acls/unsubscription': [
     { key: 'calendarId', where: 'path', kind: 'text' },
   ],
+  'GET /task/tasklists/:guid/activity-subscriptions': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'limit', where: 'query', kind: 'number' },
+  ],
+  'GET /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'subscriptionGuid', where: 'path', kind: 'text' },
+  ],
+  'POST /task/tasklists/:guid/activity-subscriptions': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'name', where: 'body', kind: 'text' },
+    { key: 'subscribers', where: 'body', kind: 'text' },
+    { key: 'include_keys', where: 'body', kind: 'text' },
+    { key: 'disabled', where: 'body', kind: 'text' },
+  ],
+  'PATCH /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'subscriptionGuid', where: 'path', kind: 'text' },
+    { key: 'name', where: 'body', kind: 'text' },
+    { key: 'subscribers', where: 'body', kind: 'text' },
+    { key: 'include_keys', where: 'body', kind: 'text' },
+    { key: 'disabled', where: 'body', kind: 'text' },
+  ],
+  'DELETE /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': [
+    { key: 'guid', where: 'path', kind: 'text' },
+    { key: 'subscriptionGuid', where: 'path', kind: 'text' },
+  ],
   'DELETE /task/tasklists/:guid': [
     { key: 'guid', where: 'path', kind: 'text' },
   ],
@@ -1072,6 +1099,11 @@ const LABELS = {
   'DELETE /calendar/calendars/:calendarId/acls/:aclId': '移除日历成员',
   'POST /calendar/calendars/:calendarId/acls/subscription': '订阅日历成员变更事件',
   'POST /calendar/calendars/:calendarId/acls/unsubscription': '取消订阅日历成员变更事件',
+  'GET /task/tasklists/:guid/activity-subscriptions': '列取任务清单动态订阅',
+  'GET /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': '获取任务清单动态订阅',
+  'POST /task/tasklists/:guid/activity-subscriptions': '创建任务清单动态订阅',
+  'PATCH /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': '更新任务清单动态订阅',
+  'DELETE /task/tasklists/:guid/activity-subscriptions/:subscriptionGuid': '删除任务清单动态订阅',
   'DELETE /task/tasklists/:guid': '删除任务清单',
   'POST /calendar/calendars/batch-get': '批量获取日历详情',
   'GET /calendar/calendars': '日历列表',
