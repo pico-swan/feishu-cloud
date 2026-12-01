@@ -9,6 +9,8 @@ import { createModules } from './modules/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const capabilitiesFile = path.join(__dirname, 'capabilities.json');
+const releaseFile = path.join(config.root, '.release-version');
+const releaseVersion = fs.existsSync(releaseFile) ? fs.readFileSync(releaseFile, 'utf8').trim() : null;
 
 const log = createLogger('relay');
 const startedAt = Date.now();
@@ -33,6 +35,7 @@ app.get('/health', (req, res) => {
   res.json({
     ok: true,
     mode: config.mock ? 'mock' : 'live',
+    version: releaseVersion,
     uptimeSec: Math.round((Date.now() - startedAt) / 1000),
     modules: modules.map((m) => m.name),
     // 存储驱动与库文件：换库/回退 JSON 时一眼能看出来当前用的是什么
@@ -55,6 +58,7 @@ app.get('/capabilities', (_req, res) => {
 app.get('/', (req, res) => {
   res.json({
     service: 'feishu-spatial-relay',
+    version: releaseVersion,
     ...describeConfig(),
     endpoints: modules.flatMap((m) => m.routes ?? [`${m.path}/*`]),
   });
@@ -104,7 +108,7 @@ app.use((err, req, res, _next) => {
 
 const server = app.listen(config.port, config.host, () => {
   const info = describeConfig();
-  log.info(`中继已启动 http://${config.host}:${config.port}  mode=${info.mode}`);
+  log.info(`中继已启动 http://${config.host}:${config.port}  mode=${info.mode}  version=${releaseVersion ?? '未标记'}`);
   // 尽力而为：连不上飞书长连接也不影响 webhook + 端侧 WS 扇出
   events.startLiveChannel();
 });

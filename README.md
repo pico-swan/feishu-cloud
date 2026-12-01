@@ -32,4 +32,15 @@ curl -fsS https://meta-gate.cn/feishu/health
 
 如果同端口已有手动启动的进程，先停止该进程，再由 systemd 启动中继。启动失败时用 `sudo journalctl -u feishu-cloud -n 100 --no-pager` 查看日志。
 
+## 更新发布号
+
+上传新版本后，在服务器项目目录执行以下命令。发布号采用北京时间 `YYYYMMDD-HHmm` 格式，通过健康接口的 `version` 字段查看。日常重启沿用上一次发布号。
+
+```sh
+cd /usr/local/nginx/feishu
+npm run stamp:release
+sudo systemctl restart feishu-cloud
+curl -fsS https://meta-gate.cn/feishu/health
+```
+
 如果本机健康检查通过，但公网仍返回 502，检查 Nginx 的上游地址是否指向中继。公网使用 `/feishu/` 前缀时，Nginx 的 `proxy_pass http://127.0.0.1:8787/;` 末尾斜杠用于去掉该前缀。事件推送路由还需要转发 WebSocket 升级请求。
