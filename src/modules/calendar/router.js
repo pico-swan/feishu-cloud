@@ -383,8 +383,12 @@ export function createCalendarModule(calendar, auth) {
 
   /** 创建日程。POST /calendar/events */
   router.post('/events', authed, async (req, res, next) => {
+    const body = req.body ?? {};
+    if (body.room_id != null && (typeof body.room_id !== 'string' || !body.room_id.trim())) {
+      return res.status(400).json({ error: 'invalid_room', message: '请选择有效的会议室' });
+    }
     try {
-      res.json(await calendar.createEvent(req.session, req.body ?? {}));
+      res.json(await calendar.createEvent(req.session, body));
     } catch (err) {
       next(err);
     }

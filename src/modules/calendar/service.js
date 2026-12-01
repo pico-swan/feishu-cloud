@@ -668,25 +668,43 @@ export class CalendarService {
 
   /** POST /calendar/events —— 创建日程 */
   async createEvent(session, body = {}) {
+    const roomId = body.room_id;
     if (this.isMock) {
       const result = mockWrite('create', body, randomUUID());
       Object.assign(result.event, mockEventFields(this.#buildEventPayload(body)));
       this.#mockCalendarChanges(session, result.calendarId).set(result.eventId, result.event);
-      return result;
+      return roomId ? { ...result, roomBookingStatus: "accept" } : result;
     }
 
     const calId = body.calendar_id || (await this.primaryCalendarId(session));
     const payload = this.#buildEventPayload(body);
+    delete payload.room_id;
     const res = await this.authedPost(
       session,
       `/open-apis/calendar/v4/calendars/${encodeURIComponent(calId)}/events`,
       payload,
     );
     const ev = res?.data?.event ?? {};
+    let roomBookingStatus;
+    if (roomId && ev.event_id) {
+      try {
+        const added = await this.authedPost(
+          session,
+          `/open-apis/calendar/v4/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(ev.event_id)}/attendees`,
+          { attendees: [{ type: 'resource', room_id: roomId }] },
+        );
+        const room = added.data?.attendees?.find((item) => item.room_id === roomId);
+        roomBookingStatus = room?.rsvp_status || 'needs_action';
+      } catch {
+        // 已有日程 ID。保留日程并单独报告会议室结果，避免重试新建时重复创建。
+        roomBookingStatus = 'unconfirmed';
+      }
+    }
     return {
       calendarId: calId,
       eventId: ev.event_id ?? '',
       event: normalizeEvent(ev, true),
+      ...(roomId ? { roomBookingStatus } : {}),
       fetchedAt: Date.now(),
       mock: false,
     };
@@ -902,6 +920,8 @@ function normalizeEvent(ev, detailed = false) {
     out.endTimezone = end.timezone ?? '';
     out.selfRsvpStatus = ev.self_rsvp_status ?? '';
     out.description = ev.description ?? '';
+    out.visibility = ev.visibility ?? '';
+    out.freeBusyStatus = ev.free_busy_status ?? '';
     out.reminders = (ev.reminders ?? []).map((r) => r.minutes).filter((n) => n != null);
     out.recurrence = ev.recurrence ?? '';
     out.attendees = (ev.attendees ?? []).map((a) => ({
