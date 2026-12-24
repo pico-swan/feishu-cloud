@@ -3,6 +3,7 @@ import { config } from '../../config.js';
 import { createLogger } from '../../lib/logger.js';
 import { createStore } from '../../lib/store.js';
 import { feishuRequest, FeishuError } from '../../feishu/http.js';
+import { StoreTokenService } from '../../feishu/store-token.js';
 import { createLiveProvider } from './device-flow.js';
 import { createMockProvider } from './mock.js';
 
@@ -32,8 +33,9 @@ export class AuthService {
   constructor({ provider, store, cfg = config } = {}) {
     this.cfg = cfg;
     this.provider = provider ?? (cfg.mock ? createMockProvider(cfg) : createLiveProvider(cfg));
+    this.storeTokens = cfg.appType === 'store' ? new StoreTokenService(cfg) : null;
     // mock 与 live 分开落库：否则联调时留下的假会话会被真实环境当成有效登录态加载
-    const storeName = `sessions-${cfg.mock ? 'mock' : 'live'}`;
+    const storeName = this.storeTokens ? 'sessions-store' : `sessions-${cfg.mock ? 'mock' : 'live'}`;
     this.store = store ?? createStore(storeName, { cfg });
     for (const [token, session] of this.store.entries()) {
       if (!session) continue;
@@ -53,7 +55,7 @@ export class AuthService {
     this.tenantExpiresAt = 0;
     this.tenantPending = null;
     /** 机构信息缓存（{ data, expiresAt }），机构名不常变 */
-    this.tenantCache = null;
+    this.tenantCache = new Map();
   }
 
   /** ① 端发起登录：拿到短码与二维码链接 */
@@ -175,9 +177,11 @@ export class AuthService {
 
   async #onAuthorized(record, tokens) {
     const profile = await this.provider.getUserInfo(tokens.accessToken);
+    if (this.storeTokens && !profile.tenantKey) throw new FeishuError('飞书登录未返回租户标识');
     const session = {
       token: randomToken(),
       ...publicUser(profile),
+      appId: this.cfg.appId,
       accessToken: tokens.accessToken,
       accessExpiresAt: Date.now() + tokens.accessExpiresIn * 1000,
       refreshToken: tokens.refreshToken,
@@ -189,7 +193,8 @@ export class AuthService {
 
     // 同一用户重新登录时作废旧会话，避免 refresh_token 多份并存
     for (const [token, existing] of this.store.entries()) {
-      if (existing.openId && existing.openId === session.openId) {
+      if (existing.openId === session.openId && existing.tenantKey === session.tenantKey &&
+          (!existing.appId || existing.appId === session.appId)) {
         this.logout(token);
       }
     }
@@ -221,6 +226,7 @@ export class AuthService {
     if (!token) return null;
     const session = this.store.get(token);
     if (!session) return null;
+    if (session.appId ? session.appId !== this.cfg.appId : this.storeTokens) return null;
     if (Date.now() - session.createdAt > this.cfg.sessionTtlMs) {
       this.logout(token);
       return null;
@@ -286,6 +292,9 @@ export class AuthService {
    * 端侧拿不到。令牌进程内缓存，提前 5 分钟续期，并发申请去重。
    */
   async getTenantAccessToken() {
+    if (this.storeTokens) {
+      throw new FeishuError('该入口尚未完成商店应用的调用身份校验', { type: 'store_identity_not_supported' });
+    }
     const now = Date.now();
     if (this.tenantToken && this.tenantExpiresAt - now > 5 * 60 * 1000) return this.tenantToken;
     if (this.tenantPending) return this.tenantPending;
@@ -333,13 +342,17 @@ export class AuthService {
       ? process.env.FEISHU_TENANT_NAME?.trim()
       : '';
     const now = Date.now();
-    if (this.tenantCache && this.tenantCache.expiresAt > now) {
-      return { ...this.tenantCache.data, switch: SWITCH_UNAVAILABLE };
+    const cacheKey = this.storeTokens ? session?.tenantKey : '';
+    const cached = this.tenantCache.get(cacheKey);
+    if (cached?.expiresAt > now) {
+      return { ...cached.data, switch: SWITCH_UNAVAILABLE };
     }
 
     let res;
     try {
-      const token = await this.getTenantAccessToken();
+      const token = this.storeTokens
+        ? await this.storeTokens.getTenantToken(session?.tenantKey)
+        : await this.getTenantAccessToken();
       res = await feishuRequest(`${this.cfg.openBase}/open-apis/tenant/v2/tenant/query`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -353,7 +366,7 @@ export class AuthService {
       tenantKey: t.tenant_key ?? session?.tenantKey ?? '',
       avatarUrl: t.avatar?.avatar_240 ?? '',
     };
-    if (res) this.tenantCache = { data, expiresAt: now + 10 * 60 * 1000 };
+    if (res) this.tenantCache.set(cacheKey, { data, expiresAt: now + 10 * 60 * 1000 });
     return { ...data, switch: SWITCH_UNAVAILABLE };
   }
 

@@ -18,6 +18,10 @@ function credential(name) {
 
 const appId = credential('FEISHU_APP_ID');
 const appSecret = credential('FEISHU_APP_SECRET');
+const appType = process.env.FEISHU_APP_TYPE?.trim() || 'custom';
+if (appType !== 'custom' && appType !== 'store') {
+  throw new Error('FEISHU_APP_TYPE 必须为 custom 或 store');
+}
 if (!appId || !appSecret) {
   throw new Error('请配置全息工作 的 FEISHU_APP_ID 和 FEISHU_APP_SECRET');
 }
@@ -35,6 +39,7 @@ export const config = {
 
   appId,
   appSecret,
+  appType,
 
   accountsBase: process.env.FEISHU_ACCOUNTS_BASE ?? 'https://accounts.feishu.cn',
   openBase: process.env.FEISHU_OPEN_BASE ?? 'https://open.feishu.cn',
@@ -134,6 +139,7 @@ export const config = {
 export function describeConfig() {
   return {
     mode: config.mock ? 'mock' : 'live',
+    appType: config.appType,
     port: config.port,
     appId: config.appId ? `${config.appId.slice(0, 8)}…` : '(未配置)',
     scopes: config.scopes,

@@ -104,6 +104,7 @@ export class JsonStore {
 
 const SQLITE_TABLES = {
   'sessions-live': 'sessions_live',
+  'sessions-store': 'sessions_store',
   'docs-pins': 'docs_pins',
   'im-read': 'im_read',
   'im-scheduled': 'im_scheduled',

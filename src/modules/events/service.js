@@ -59,7 +59,10 @@ export class EventsService {
 
     // 2. verification token：没配就跳过校验（缺配置不应导致启动失败）
     const token = payload.token ?? payload.event?.token ?? payload.header?.token;
-    if (this.cfg.verificationToken && token && token !== this.cfg.verificationToken) {
+    const storeApp = this.cfg.appType === 'store';
+    const verificationToken = this.cfg.verificationToken;
+    if ((storeApp && (!verificationToken || token !== verificationToken)) ||
+        (verificationToken && token && token !== verificationToken)) {
       log.warn('事件 verification token 不匹配');
       return {
         status: 403,
@@ -84,12 +87,23 @@ export class EventsService {
       return { status: 200, body: { challenge: challenge ?? '' }, challenge: true };
     }
 
+    if (eventType === 'app_ticket') {
+      if (!storeApp) return { status: 200, body: { ok: true } };
+      const event = payload.event ?? payload;
+      const appId = payload.header?.app_id ?? event.app_id;
+      const accepted = this.auth.storeTokens.acceptTicket({ ...event, app_id: appId });
+      return { status: accepted ? 200 : 400, body: { ok: accepted } };
+    }
+
     if (!eventType) {
       return {
         status: 400,
         body: { error: 'unknown_event', message: '无法识别事件类型', mock: this.isMock },
       };
     }
+
+    // 商店应用的全局回调需要按用户授权与资源权限路由。
+    if (storeApp) return { status: 200, body: { ok: true, published: false } };
 
     // 5. 规范化 + 去重 + 扇出（1.0 短类型名先映射到 2.0 规范名）
     const canonicalType = V1_TYPE_MAP[eventType] ?? eventType;
@@ -179,6 +193,16 @@ export class EventsService {
    * 不影响 webhook + 端侧 WS 这套主链路。
    */
   async startLiveChannel() {
+    if (this.cfg.appType === 'store') {
+      if (this.cfg.verificationToken) {
+        try {
+          await this.auth.storeTokens.requestTicket();
+        } catch (error) {
+          log.warn(error.message);
+        }
+      }
+      return false;
+    }
     if (this.isMock || !this.cfg.appId || !this.cfg.appSecret) {
       log.info('events live 长连接未启用（mock 模式或缺少 app 凭证），webhook + 端侧 WS 仍可用');
       return false;

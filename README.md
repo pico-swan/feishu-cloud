@@ -1,6 +1,10 @@
 # 飞书云端中继
 
-供飞书空间版使用的独立中继服务。开发、测试和服务器部署都使用「全息工作」对应的同一套飞书自建应用凭证。
+供飞书空间版使用的独立中继服务。自建应用使用 `FEISHU_APP_TYPE=custom`，商店应用使用 `FEISHU_APP_TYPE=store`。通过部署环境配置对应的 App ID 和 App Secret。
+
+商店应用的用户扫码登录继续使用设备授权。应用身份查询当前企业时，中继从飞书的 HTTP 回调接收 `app_ticket`，再使用当前登录用户的 `tenant_key` 获取该企业的租户令牌。请在飞书后台填写可访问的 `/events/webhook` 回调地址，并在中继设置 `FEISHU_VERIFICATION_TOKEN`。如果后台启用了回调加密，也需要设置 `FEISHU_ENCRYPT_KEY`。
+
+目前商店模式已接入租户资料查询。现有业务模块中的应用身份调用和原始事件转发需要进一步核对权限后才能启用。逐项核对时以[飞书服务端 API 列表](https://open.feishu.cn/document/server-docs/api-call-guide/server-api-list)及对应接口文档为准。
 
 1. 在服务器安装 Node.js 22.5 或更新版本，运行 `npm ci`。
 2. 将 `.env.example` 复制为项目根目录的 `.env`，按中文提示填写现有凭证。也可以通过服务器环境变量注入同名配置，环境变量优先。
