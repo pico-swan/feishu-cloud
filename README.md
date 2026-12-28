@@ -4,7 +4,11 @@
 
 商店应用的用户扫码登录继续使用设备授权。应用身份查询当前企业时，中继从飞书的 HTTP 回调接收 `app_ticket`，再使用当前登录用户的 `tenant_key` 获取该企业的租户令牌。请在飞书后台填写可访问的 `/events/webhook` 回调地址，并在中继设置 `FEISHU_VERIFICATION_TOKEN`。如果后台启用了回调加密，也需要设置 `FEISHU_ENCRYPT_KEY`。
 
-目前商店模式已接入租户资料查询。现有业务模块中的应用身份调用和原始事件转发需要进一步核对权限后才能启用。逐项核对时以[飞书服务端 API 列表](https://open.feishu.cn/document/server-docs/api-call-guide/server-api-list)及对应接口文档为准。
+新版客户端的扫码、网页版与安卓版可使用 OAuth 授权码。扫码先访问中继的 `/auth/oauth/authorize` 短链接，由中继跳转到与网页版相同的飞书授权页。将公开的 `/auth/oauth/callback` HTTPS 地址加到飞书开放平台的重定向 URL 白名单，并设置相同的 `FEISHU_OAUTH_REDIRECT_URI`。这两个路由的代理访问日志应省略查询参数，避免记录授权状态和授权码。完成授权后用户返回空间版，由客户端读取本次登录结果。
+
+商店模式支持以机器人身份查看群聊消息和发送纯文本。请在飞书后台启用机器人能力，并为应用身份开通 `im:chat:readonly`、`im:message.group_msg` 和 `im:message:send_as_bot`。登录用户需要用户身份的 `im:chat:readonly`。将这些配置加入测试版本或随正式版本发布，然后把机器人加入目标群。中继会在每次读取或发送时检查登录用户和机器人是否都在群内。
+
+逐项核对权限时以[飞书服务端 API 列表](https://open.feishu.cn/document/server-docs/api-call-guide/server-api-list)及对应接口文档为准。
 
 1. 在服务器安装 Node.js 22.5 或更新版本，运行 `npm ci`。
 2. 将 `.env.example` 复制为项目根目录的 `.env`，按中文提示填写现有凭证。也可以通过服务器环境变量注入同名配置，环境变量优先。

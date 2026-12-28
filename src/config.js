@@ -27,6 +27,13 @@ if (!appId || !appSecret) {
 }
 const doubaoAppId = credential('DOUBAO_APP_ID');
 const doubaoAppSecret = credential('DOUBAO_APP_SECRET');
+// 当前商店应用的用户身份权限目录不提供这四项。
+const unavailableStoreScopes = new Set([
+  'drive:file:favorite',
+  'im:message.group_msg:get_as_user',
+  'im:message.p2p_msg:get_as_user',
+  'im:message.send_as_user',
+]);
 
 export const config = {
   root,
@@ -40,6 +47,7 @@ export const config = {
   appId,
   appSecret,
   appType,
+  oauthRedirectUri: credential('FEISHU_OAUTH_REDIRECT_URI'),
 
   accountsBase: process.env.FEISHU_ACCOUNTS_BASE ?? 'https://accounts.feishu.cn',
   openBase: process.env.FEISHU_OPEN_BASE ?? 'https://open.feishu.cn',
@@ -102,7 +110,7 @@ export const config = {
       'wiki:wiki:readonly',
       'search:docs:read',
       ...(process.env.FEISHU_SCOPES ?? '').split(/[\s,]+/).filter(Boolean),
-  ])],
+  ])].filter((scope) => appType !== 'store' || !unavailableStoreScopes.has(scope)),
 
   /** 飞书事件订阅的校验配置。没配就跳过校验，webhook / WS 扇出仍可用。 */
   encryptKey: credential('FEISHU_ENCRYPT_KEY'),

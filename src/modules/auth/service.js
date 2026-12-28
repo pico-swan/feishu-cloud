@@ -47,6 +47,14 @@ export class AuthService {
 
     /** 进行中的授权流程，只存在内存里，短命 */
     this.deviceSessions = new Map();
+    this.oauthAttempts = new Map();
+    this.oauthRedirectUri = cfg.oauthRedirectUri ? new URL(cfg.oauthRedirectUri) : null;
+    if (this.oauthRedirectUri && (this.oauthRedirectUri.protocol !== 'https:' ||
+        this.oauthRedirectUri.username || this.oauthRedirectUri.password ||
+        this.oauthRedirectUri.search || this.oauthRedirectUri.hash ||
+        !this.oauthRedirectUri.pathname.endsWith('/auth/oauth/callback'))) {
+      throw new Error('FEISHU_OAUTH_REDIRECT_URI 必须是指向 /auth/oauth/callback 的 HTTPS 地址');
+    }
     /** token -> Promise，用于并发刷新去重 */
     this.refreshing = new Map();
     this.sessionEndListeners = new Set();
@@ -81,6 +89,28 @@ export class AuthService {
       createdAt: Date.now(),
     };
     this.deviceSessions.set(sessionId, record);
+    let oauthUri;
+    let oauthQrUri;
+    if (this.oauthRedirectUri && this.provider.exchangeAuthorizationCode) {
+      const state = randomToken();
+      const verifier = randomToken();
+      record.oauthState = state;
+      const authorize = new URL('/open-apis/authen/v1/authorize', this.cfg.accountsBase);
+      authorize.search = new URLSearchParams({
+        client_id: this.cfg.appId,
+        response_type: 'code',
+        redirect_uri: this.oauthRedirectUri.href,
+        scope: this.cfg.scopes.join(' '),
+        state,
+        code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'),
+        code_challenge_method: 'S256',
+      });
+      oauthUri = authorize.href;
+      this.oauthAttempts.set(state, { record, verifier, oauthUri });
+      const shortUrl = new URL('authorize', this.oauthRedirectUri);
+      shortUrl.searchParams.set('state', state);
+      oauthQrUri = shortUrl.href;
+    }
 
     log.info(`发起设备授权 interval=${record.interval}s`);
     this.#runPoller(record);
@@ -90,9 +120,46 @@ export class AuthService {
       userCode: record.userCode,
       verificationUri: record.verificationUri,
       verificationUriComplete: record.verificationUriComplete,
+      oauthUri,
+      oauthQrUri,
       expiresIn: device.expiresIn,
       interval: record.interval,
     };
+  }
+
+  getOAuthAuthorizationUrl(state) {
+    const attempt = typeof state === 'string' ? this.oauthAttempts.get(state) : null;
+    if (!attempt || attempt.record.finished || attempt.record.notice === 'finishing' ||
+        Date.now() >= attempt.record.expiresAt) return null;
+    return attempt.oauthUri;
+  }
+
+  /** 浏览器或飞书客户端以授权码完成当前登录。 */
+  async completeOAuthLogin({ state, code, error }) {
+    const attempt = typeof state === 'string' ? this.oauthAttempts.get(state) : null;
+    if (!attempt || attempt.record.finished || attempt.record.notice === 'finishing' ||
+        Date.now() >= attempt.record.expiresAt) return false;
+    if (error !== 'access_denied' && (typeof code !== 'string' || !code)) return false;
+
+    const { record, verifier } = attempt;
+    this.oauthAttempts.delete(state);
+    if (error === 'access_denied') {
+      this.#finish(record, DeviceStatus.DENIED, '用户拒绝了授权');
+      return false;
+    }
+    record.oauthExchanging = true;
+    record.notice = 'finishing';
+    clearTimeout(record.timer);
+    record.timer = null;
+    try {
+      const tokens = await this.provider.exchangeAuthorizationCode(code, verifier, this.oauthRedirectUri.href);
+      await this.#onAuthorized(record, tokens);
+      return true;
+    } catch (err) {
+      log.warn(`OAuth 授权码登录失败 code=${err instanceof FeishuError ? err.code ?? 'unknown' : 'unknown'}`);
+      this.#finish(record, DeviceStatus.ERROR, '飞书授权未完成，请回到空间版重试');
+      return false;
+    }
   }
 
   /** ② 端轮询：只查内存状态，不会打到飞书 */
@@ -128,7 +195,7 @@ export class AuthService {
     let intervalMs = record.interval * 1000;
 
     const schedule = () => {
-      if (record.finished) return;
+      if (record.finished || record.oauthExchanging) return;
       record.timer = setTimeout(tick, intervalMs);
       record.timer.unref?.();
     };
@@ -142,11 +209,12 @@ export class AuthService {
 
       try {
         const tokens = await this.provider.pollDeviceToken(record.deviceCode);
-        if (record.finished) return;
+        if (record.finished || record.oauthExchanging) return;
         record.notice = 'finishing';
         await this.#onAuthorized(record, tokens);
         return;
       } catch (err) {
+        if (record.finished || record.oauthExchanging) return;
         const type = err instanceof FeishuError ? (err.type ?? '') : '';
 
         if (type === 'authorization_pending') {
@@ -199,6 +267,7 @@ export class AuthService {
       }
     }
 
+    this.oauthAttempts.delete(record.oauthState);
     this.store.set(session.token, session);
     record.sessionToken = session.token;
     record.status = DeviceStatus.AUTHORIZED;
@@ -212,6 +281,7 @@ export class AuthService {
   }
 
   #finish(record, status, message) {
+    this.oauthAttempts.delete(record.oauthState);
     record.status = status;
     record.error = message ?? null;
     record.notice = null;

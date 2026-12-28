@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "飞书空间层中继服务：事件长连接扇出、token 托管、审计留痕",
+  "description": "飞书空间版中继服务：事件长连接扇出、token 托管、审计留痕",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

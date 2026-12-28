@@ -489,6 +489,33 @@ export class ImService {
     });
   }
 
+  async groupBotToken(session, chatId) {
+    if (!session?.tenantKey || !/^oc_[a-zA-Z0-9]+$/.test(chatId)) {
+      throw new FeishuError('机器人聊天仅支持飞书群聊');
+    }
+
+    const path = `/open-apis/im/v1/chats/${enc(chatId)}`;
+    const membership = `${path}/members/is_in_chat`;
+    const user = await this.authed(session, 'GET', membership);
+    if (user.data?.is_in_chat !== true) {
+      throw new FeishuError('你需要先加入该群，才能使用机器人聊天');
+    }
+
+    const chat = await this.authed(session, 'GET', path, { query: { user_id_type: 'open_id' } });
+    if (!['group', 'topic'].includes(chat.data?.chat_mode)) {
+      throw new FeishuError('机器人聊天仅支持飞书群聊');
+    }
+
+    const token = await this.auth.storeTokens.getTenantToken(session.tenantKey);
+    const bot = await feishuRequest(`${this.cfg.openBase}${membership}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (bot.data?.is_in_chat !== true) {
+      throw new FeishuError('请先在飞书中将飞书空间版机器人添加到该群');
+    }
+    return token;
+  }
+
   /** 创建群使用飞书应用身份，群主取当前会话身份。 */
   async createChat(session, input = {}) {
     const owner = session?.openId;
@@ -568,6 +595,10 @@ export class ImService {
         unread: 0,
       }))
       .filter((c) => c.chatId);
+
+    if (this.cfg.appType === 'store') {
+      return { items, truncated: hasMore, fetchedAt: Date.now(), mock: false };
+    }
 
     // 群列表接口不返回最近一条消息，端侧列表要显示预览和时间；
     // 中继按群补拉一条（并发 4，失败的群保留空预览，不影响整个列表）
@@ -982,15 +1013,21 @@ export class ImService {
     const container = containerType === 'p2p' ? 'p2p' : 'chat';
     if (this.isMock) return mockMessages(chatId, container, pageToken);
 
-    const res = await this.authed(session, 'GET', '/open-apis/im/v1/messages', {
-      query: {
-        container_id_type: 'chat',
-        container_id: chatId,
-        page_size: 30,
-        sort_type: 'ByCreateTimeDesc',
-        ...(pageToken ? { page_token: pageToken } : {}),
-      },
-    });
+    const query = {
+      container_id_type: 'chat',
+      container_id: chatId,
+      page_size: 30,
+      sort_type: 'ByCreateTimeDesc',
+      ...(pageToken ? { page_token: pageToken } : {}),
+    };
+    const asBot = this.cfg.appType === 'store';
+    if (asBot && containerType !== 'chat') throw new FeishuError('机器人聊天仅支持飞书群聊');
+    const res = asBot
+      ? await feishuRequest(`${this.cfg.openBase}/open-apis/im/v1/messages`, {
+        headers: { Authorization: `Bearer ${await this.groupBotToken(session, chatId)}` },
+        query,
+      })
+      : await this.authed(session, 'GET', '/open-apis/im/v1/messages', { query });
 
     // 中继只透传：飞书返回的字段一个不删，端侧要的 camelCase 别名附加在后面。
     // 名字、头像等组合由端侧用登录后缓存的通讯录做，中继不跨子系统二次加工。
@@ -1026,6 +1063,7 @@ export class ImService {
     return {
       chatId,
       containerType: container,
+      messageIdentity: asBot ? 'bot' : 'user',
       items,
       // 端侧「加载更早」凭这两个字段：有下一页 token 且飞书说还有
       nextPageToken: nextToken,
@@ -1246,10 +1284,22 @@ export class ImService {
       };
     }
 
-    const res = await this.authed(session, 'POST', '/open-apis/im/v1/messages', {
+    const request = {
       query: { receive_id_type: receiveIdType },
       body: { receive_id: chatId, msg_type: msgType, content: JSON.stringify(content) },
-    });
+    };
+    const asBot = opts.as_bot === true;
+    if (asBot && (this.cfg.appType !== 'store' || receiveIdType !== 'chat_id' || msgType !== 'text' ||
+        typeof content.text !== 'string' || !content.text.trim())) {
+      throw new FeishuError('机器人聊天仅支持向群聊发送纯文本');
+    }
+    const res = asBot
+      ? await feishuRequest(`${this.cfg.openBase}/open-apis/im/v1/messages`, {
+        ...request,
+        method: 'POST',
+        headers: { Authorization: `Bearer ${await this.groupBotToken(session, chatId)}` },
+      })
+      : await this.authed(session, 'POST', '/open-apis/im/v1/messages', request);
     const messageId = res?.data?.message_id ?? '';
     log.debug(`发消息 chat=${chatId} message_id=${messageId}`);
     return {

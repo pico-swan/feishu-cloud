@@ -98,7 +98,22 @@ export function createLiveProvider(cfg) {
     };
   }
 
-  return { startDeviceAuthorization, pollDeviceToken, refreshUserToken, getUserInfo };
+  async function exchangeAuthorizationCode(code, verifier, redirectUri) {
+    const res = await feishuRequest(`${cfg.openBase}/open-apis/authen/v2/oauth/token`, {
+      method: 'POST',
+      body: {
+        grant_type: 'authorization_code',
+        client_id: cfg.appId,
+        client_secret: cfg.appSecret,
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier,
+      },
+    });
+    return parseTokens(res);
+  }
+
+  return { startDeviceAuthorization, pollDeviceToken, refreshUserToken, getUserInfo, exchangeAuthorizationCode };
 }
 
 function parseDeviceAuth(body) {

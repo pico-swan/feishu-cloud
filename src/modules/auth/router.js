@@ -19,6 +19,27 @@ export function createAuthRouter(auth) {
     }
   });
 
+  router.get('/oauth/authorize', (req, res) => {
+    res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    const url = auth.getOAuthAuthorizationUrl(req.query.state);
+    if (!url) {
+      return res.status(410).type('text').send('授权二维码已失效，请回到飞书空间版重新生成。');
+    }
+    return res.redirect(302, url);
+  });
+
+  router.get('/oauth/callback', async (req, res, next) => {
+    try {
+      res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+      const authorized = await auth.completeOAuthLogin(req.query);
+      res.status(authorized ? 200 : 400).type('text').send(
+        authorized ? '飞书授权成功，请返回 PICO Swan 飞书空间版。' : '飞书授权未完成，请返回 PICO Swan 飞书空间版重试。',
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+
   /** ② 轮询授权状态 */
   router.get('/device/poll', (req, res, next) => {
     const sessionId = String(req.query.sessionId ?? '');
