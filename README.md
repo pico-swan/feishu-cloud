@@ -10,6 +10,8 @@
 
 逐项核对权限时以[飞书服务端 API 列表](https://open.feishu.cn/document/server-docs/api-call-guide/server-api-list)及对应接口文档为准。
 
+自用版的豆包工作使用用户授权调用豆包 Agent OpenAPI。为同一个自建应用开通创建会话、提交会话事件和批量获取消息权限，配置豆包开放平台 IP 白名单，并更新用户授权。中继通过 `DOUBAO_APP_ID` 和 `DOUBAO_APP_SECRET` 启用该功能，豆包应用 ID 需与签发当前登录授权的 `FEISHU_APP_ID` 一致。通过空间版发送的对话会同步到该用户的豆包工作。详见[豆包 OpenAPI 调用流程](https://open.doubao.com/document/doubao-developer-guide/openapi-call-flow)。
+
 1. 在服务器安装 Node.js 22.5 或更新版本，运行 `npm ci`。
 2. 将 `.env.example` 复制为项目根目录的 `.env`，按中文提示填写现有凭证。也可以通过服务器环境变量注入同名配置，环境变量优先。
 3. 运行 `npm start`。默认监听端口为 `8787`。访问 `GET /health`，确认 `ok` 为 `true`、`mode` 为 `live`、`storage.driver` 为 `sqlite`。

@@ -21,6 +21,7 @@ import { SearchService } from './search/service.js';
 import { createSearchModule } from './search/router.js';
 import { ProxyService } from './proxy/service.js';
 import { DoubaoService } from '../doubao/index.js';
+import { createDoubaoModule } from '../doubao/router.js';
 import { createProxyModule } from './proxy/router.js';
 
 /**
@@ -64,6 +65,7 @@ export function createModules() {
       createContactsModule(contacts, auth),
       createMeetingModule(meeting, auth),
       createSearchModule(search, auth),
+      createDoubaoModule(doubao, auth),
       createProxyModule(proxy, auth),
       eventsModule,
     ],

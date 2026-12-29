@@ -11,13 +11,11 @@ const log = createLogger('doubao');
  *   1. 飞书块 —— `src/feishu/` + `src/modules/*`，服务消息/文档/日历/审批这些办公数据；
  *   2. 豆包块 —— 本目录，服务「豆包工作」里的 Agent（一次调用 = 以用户身份给 Agent 发一条消息）。
  *
- * 两块共用一份登录态：豆包 OpenAPI 认的是飞书 store 应用授权拿到的 user_access_token
+ * 两块共用一份登录态：豆包 OpenAPI 使用同一应用授权拿到的 user_access_token
  * （见豆包开放平台文档「OpenAPI 调用流程」），所以凭证不另存一份，直接问 AuthService 要，
  * 这样刷新逻辑只有一处。
  *
- * 现状：底座（base url / Bearer / 错误映射 / 超时 / mock）已经就位；
- * 具体的 Agent 会话、消息接口等拿到豆包应用凭证并在后台开权限后再往上加，
- * 调用方只依赖 `call(session, path, opts)`，不用改调用方式。
+ * 会话和消息路由使用 `call(session, path, opts)`，权限随用户授权生效。
  */
 export class DoubaoService {
   constructor({ auth, cfg = config }) {
