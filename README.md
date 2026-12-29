@@ -51,4 +51,18 @@ sudo systemctl restart feishu-cloud
 curl -fsS https://meta-gate.cn/feishu/health
 ```
 
-如果本机健康检查通过，但公网仍返回 502，检查 Nginx 的上游地址是否指向中继。公网使用 `/feishu/` 前缀时，Nginx 的 `proxy_pass http://127.0.0.1:8787/;` 末尾斜杠用于去掉该前缀。事件推送路由还需要转发 WebSocket 升级请求。
+如果本机健康检查通过，但公网仍返回 502，检查 Nginx 的上游地址是否指向中继。公网使用 `/feishu/` 前缀时，Nginx 的 `proxy_pass http://127.0.0.1:8787/;` 末尾斜杠用于去掉该前缀。
+
+如果 `/feishu/events/ws` 返回 426，在现有 HTTPS `server` 块中添加以下路由。已有同名路由时更新原配置。关闭这条路由的访问日志可避免记录查询参数里的会话令牌。
+
+```nginx
+location = /feishu/events/ws {
+    proxy_pass http://127.0.0.1:8787/events/ws;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    access_log off;
+}
+```
+
+使用与当前 Nginx 实例相同的配置运行 `nginx -t`，校验通过后重新加载。带 WebSocket 升级请求且未携带会话令牌时，中继应返回 401。有有效会话时，客户端应收到 101 并建立连接。
